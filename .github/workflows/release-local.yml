@@ -1,0 +1,98 @@
+name: Mimic 3.0.0
+on:
+  push:
+    branches: [release/v3.0.0]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mimic-v3.0.0
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.repository == 'Personed/Mimic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - name: Build and test local server, offline UI and portable archive
+        run: |
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          test -x "$CHROMIUM_PATH"
+          bash local/release.sh
+          cp docs/release-v3.0.0.md portable/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mimic-3
+          path: |
+            portable/Mimic-v3.0.0-Windows-x64.zip
+            portable/Mimic-v3.0.0-previa.html
+            portable/SHA256SUMS.txt
+            portable/release-v3.0.0.md
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  windows:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: mimic-3
+      - name: Run bundled Windows x64 host and check its local resources
+        shell: pwsh
+        run: |
+          Expand-Archive -Path Mimic-v3.0.0-Windows-x64.zip -DestinationPath .
+          Set-Location Mimic
+          $env:MIMIC_PORT = '3789'
+          $base = 'http://127.0.0.1:3789'
+          $server = Start-Process -FilePath .\runtime\node.exe -ArgumentList @('local/server/main.mjs','--demo','--no-open') -PassThru -NoNewWindow
+          try {
+            for ($i = 0; $i -lt 30; $i++) {
+              if ($server.HasExited) { throw 'The packaged server exited' }
+              try {
+                $panel = Invoke-RestMethod "$base/host/status" -Method Post -Headers @{ Origin=$base; 'x-mimic'='panel' }
+                break
+              } catch { Start-Sleep -Milliseconds 500 }
+            }
+            if (!$panel.demo -or !$panel.token) { throw 'Missing demo or pairing ticket' }
+            if ((Invoke-WebRequest "$base/play").StatusCode -ne 200) { throw 'Missing phone UI' }
+            $icons = Get-ChildItem -Path .\local\dist\assets\*.webp
+            if ($icons.Count -ne 3) { throw 'Missing icon atlas' }
+            foreach ($icon in $icons) {
+              $reply = Invoke-WebRequest "$base/assets/$($icon.Name)"
+              if ($reply.RawContentLength -ne $icon.Length) { throw $icon.Name }
+            }
+          } finally {
+            if (!$server.HasExited) { Stop-Process -Id $server.Id }
+          }
+
+  publish:
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: mimic-3
+      - name: Publish verified assets at the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create v3.0.0 Mimic-v3.0.0-Windows-x64.zip Mimic-v3.0.0-previa.html SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Mimic 3.0.0 · Servidor local e QR code" --notes-file release-v3.0.0.md
