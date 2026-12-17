@@ -1,3 +1,4 @@
+import { checkCollection } from './collection-browser.mjs'
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
 import { pathToFileURL } from 'node:url'
@@ -13,6 +14,7 @@ try {
   await page.goto(pathToFileURL('portable/Mimic-previa.html').href)
   const click = name => page.getByRole('button',{name,exact:true}).click()
   await click('Simular leitura')
+  await checkCollection(page)
   await click('Buscar partida')
   await click('Aceitar partida')
   await page.locator('.champions button').first().waitFor()
@@ -32,5 +34,5 @@ try {
   await click('Painel do PC')
   await page.getByText('Simular leitura',{exact:true}).waitFor()
   assert.deepEqual(errors,[])
-  console.log('Offline preview embedded and decoded all three atlases. No external requests.')
+  console.log('Offline preview decoded collection, champion, spell and rune art. No external requests.')
 } finally { await browser.close() }

@@ -42,7 +42,7 @@ onUnmounted(() => demo?.stop())
 </template>
 
 <style>
-.preview { display:grid; min-height:100vh; background:radial-gradient(ellipse at 50% 36%,#3b2a6b,#0a0915 70%) }
+.preview { display:grid; grid-template-columns:minmax(0,1fr); min-height:100vh; background:radial-gradient(ellipse at 50% 36%,#3b2a6b,#0a0915 70%) }
 .preview aside { display:flex; justify-content:space-between; position:fixed; top:15px; left:2%; right:2%; color:#dcd5fc; z-index:4; pointer-events:none }
 .preview aside button { padding-inline:13px; font-size:.88rem; pointer-events:auto }
 .preview .mobile { width:100%; max-width:418px; border-inline:1px solid #ffffff12 }

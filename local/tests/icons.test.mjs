@@ -58,3 +58,21 @@ test('client spell filtering and numeric or nested perk IDs retain the icon IDs'
   assert.deepEqual((await api.run('runes',{})).styles[0].rows,[[8005,8008]])
   assert.deepEqual((await api.run('loadout',{})).spells,[{id:4,name:'Flash'}])
 })
+
+test('collection sprite contains the expected game artwork including currency and key tiles', async () => {
+  const {default:map} = await import('../icons/collection.json', { with:{type:'json'} })
+  const file = fileURLToPath(new URL('../icons/collection.webp', import.meta.url))
+  const {info,data} = await sharp(file).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+  assert.equal(info.width,800)
+  assert.equal(info.height,960)
+  assert.equal(Object.keys(map).length,30)
+  for (const key of ['CURRENCY_champion','CURRENCY_RP','MATERIAL_key','CHEST_generic','CHAMPION_SKIN_103027']) assert.ok(map[key])
+  for (const [i,key] of Object.keys(map).entries()) {
+    let visible = 0
+    for (let y=0; y<160; y++) for (let x=0; x<160; x++) {
+      const pixel = (Math.floor(i / 5) * 160 + y) * info.width + i % 5 * 160 + x
+      if (data[pixel * 4 + 3] > 50) visible++
+    }
+    assert.ok(visible > 500, key)
+  }
+})

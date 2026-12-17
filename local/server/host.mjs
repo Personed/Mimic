@@ -136,7 +136,10 @@ export async function startHost({ league, address, port = 3789, now = Date.now }
         if (action === 'unlink') return reset()
         busy++
         try {
-          const value = await league.run(action, args ?? {})
+          const value = await league.run(action, args ?? {}, () => {
+            expire()
+            return peer === ws && ws.readyState === WebSocket.OPEN
+          })
           send({ type: 'reply', id, value })
         } catch {
           send({ type: 'reply', id, error: 'O cliente não confirmou a ação. Confira o League no PC.' })

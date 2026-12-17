@@ -1,3 +1,4 @@
+import { checkCollection } from './collection-browser.mjs'
 import { chromium } from 'playwright-core'
 import { PNG } from 'pngjs'
 import jsQR from 'jsqr'
@@ -92,6 +93,9 @@ try {
     await mobile.setViewportSize({width,height})
     await fit(mobile)
   }
+  await mobile.setViewportSize({width:320,height:568})
+  await checkCollection(mobile)
+  await mobile.setViewportSize({width:390,height:844})
   await button(mobile,'Convites').click()
   await button(mobile,'Recusar').click()
   await visible(mobile,'Você não tem convites pendentes.')

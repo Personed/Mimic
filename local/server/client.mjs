@@ -45,6 +45,9 @@ export function client({ port, auth }, trust = ca) {
   const tls = { ca:trust, rejectUnauthorized: true, auth, minVersion: 'TLSv1.2' }
   const agent = new https.Agent({ keepAlive: true, maxSockets: 10 })
   function request(path, method = 'GET', body, image = false) {
+    // The skin index and store catalog exceed the general JSON limit.
+    const large = path.startsWith('/lol-store/v1/catalog') || /^\/lol-game-data\/assets\/v1\/(skins|loot)\.json$/.test(path)
+    const limit = image ? (image === 'collection' ? 512 : 96) * 1024 : (large ? 32 : 4) * 1024 * 1024
     const data = body === undefined ? undefined : JSON.stringify(body)
     return new Promise((resolve, reject) => {
       const req = https.request({
@@ -56,7 +59,7 @@ export function client({ port, auth }, trust = ca) {
         let length = 0
         res.on('data', chunk => {
           length += chunk.length
-          if (length > (image ? 96 * 1024 : 4 * 1024 * 1024)) return res.destroy(Error('Resposta grande'))
+          if (length > limit) return res.destroy(Error('Resposta grande'))
           chunks.push(chunk)
         })
         res.on('error', reject)
