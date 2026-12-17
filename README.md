@@ -1,28 +1,68 @@
-> [!CAUTION]
-> This open source version of Mimic is no longer maintained. Thanks for all the positive feedback over the years!
+# Mimic local
 
-![Mimic Logo](assets/mimic-logo.png?raw=true)
+Controle o lobby do League of Legends pelo navegador do celular. O computador hospeda a interface, mostra um QR code e mantém a conexão com o cliente do League. O celular precisa estar na mesma rede privada.
 
-[![Build Status](https://travis-ci.org/molenzwiebel/Mimic.svg?branch=master)](https://travis-ci.org/molenzwiebel/Mimic)
-[![Discord](https://discordapp.com/api/guilds/249481856687407104/widget.png?style=shield)](https://discord.gg/bfxdsRC)
+**Versão de teste.** O pareamento e os fluxos de demonstração foram exercitados em Chromium. A integração com uma instalação real do League ainda precisa ser validada. Consulte a [análise técnica e os limites desta versão](docs/analise-local.md).
 
-# :satellite: Mimic
-The new League client. Except it's on your phone.
+## Usar no Windows
 
-Mimic is a different UI for the new League client that renders on your phone as a webpage instead of an application on your computer. It allows you to go through the game setup flow (from lobby until the end of champ select) from the safety of your toilet seat.
+1. No pacote portátil para Windows x64, extraia a pasta inteira e abra **Iniciar-Mimic.cmd**. Se estiver usando o código-fonte, instale o [Node.js](https://nodejs.org/) 22.14 ou superior e abra o mesmo arquivo. A primeira execução a partir do código-fonte baixa as dependências.
+2. Abra o League e entre na sua conta. Mantenha o terminal do Mimic aberto.
+3. O painel abre no navegador do PC. Se precisar, acesse [127.0.0.1:3789](http://127.0.0.1:3789) no computador.
+4. Leia o QR com a câmera do celular e abra o link. A confirmação de partida e a escolha do campeão continuam manuais.
+5. Use **Desconectar** no painel para revogar a sessão. Para desligar o servidor, pressione **Ctrl+C** no terminal.
 
-This repository contains the source code for Mimic. [Looking for the page with features and downloads instead?](https://mimic.lol)
+Para testar sem o League, abra **Demonstracao.cmd** no pacote portátil ou execute `npm run demo` no código-fonte. A fila e os jogadores são simulados. A demonstração usa a mesma conexão local do modo normal.
 
-## Developing Mimic
+## Rede e privacidade
 
-Mimic is composed of three different components: **web**, **conduit** and **rift**. Please read the appropriate READMEs in the subdirectories for information on how to develop for the platform.
+- O QR é individual, de uso único e válido por dois minutos. Trate o link como uma senha. **Novo QR** invalida o convite anterior. O painel mostra quando há um aparelho pareado.
+- A interface chega ao celular por HTTP. Os dados da sessão usam mensagens autenticadas e cifradas. Use uma rede doméstica confiável, sem redirecionar portas para a internet. Se o firewall perguntar, permita acesso somente em redes privadas.
+- O celular guarda a chave de retomada na aba. A sessão dura no máximo oito horas. É encerrada ao desconectar, reiniciar o servidor ou detectar a troca de conta. Fechar apenas o painel do PC mantém o servidor ligado.
+- A ponte usa o arquivo `lockfile` e a API local do League. A senha do cliente fica no PC. O modo local dispensa o antigo serviço Rift, o Conduit, banco de dados e cadastro no Mimic. O League continua precisando de conexão com a Riot.
 
-- [**Web**](/web) is the user interface presented to users. It uses Vue with Typescript and handles the actual controlling of the client.
+## Configuração e diagnóstico
 
-- [**Conduit**](/conduit) is the Windows application that redirects client traffic to the mobile website. It is written in C# and uses Websockets to connect to both the LCU and the mobile client.
+| Sintoma | O que verificar |
+| --- | --- |
+| O QR não abre no celular | Confira se o celular está no Wi-Fi da mesma rede do PC. O PC pode estar no cabo. Rede de convidados, isolamento de dispositivos, VPN e firewall podem bloquear a conexão. |
+| IP incorreto ou várias placas | Defina `MIMIC_HOST` com o IPv4 privado da placa conectada ao roteador e reinicie o Mimic. A seleção automática dá preferência ao Wi-Fi. |
+| Sem rede local | O painel oferece teste no próprio PC. Conecte o PC a uma rede com IPv4 privado e reinicie para obter um QR utilizável no celular. |
+| Porta ocupada | Feche outra instância ou defina `MIMIC_PORT`, por exemplo `3790`. O endereço efetivo aparece no terminal. |
+| Aguardando o League | Verifique o login e o local de instalação. Para outro disco ou instalação personalizada, defina `MIMIC_LOCKFILE` com o caminho completo do arquivo `lockfile`, sem copiar seu conteúdo. |
+| Cliente indisponível | O cliente pode estar iniciando ou ter mudado o contrato da API ou do certificado. Confira no PC. As ações não são reenviadas automaticamente. |
+| Celular em pausa | Reabra a mesma aba. Se ela foi fechada, desconecte no painel e escaneie o novo QR. |
 
-- [**Rift**](/rift) is a Node/Express application that is responsible for tunneling a `Web <-> Conduit` connection through a central server. It also keeps track of the 6-digit codes issued to clients, doing so by signing JWT tokens. It does not get into contact with any raw data, since all traffic is end-to-end encrypted.
+Exemplo de inicialização opcional no PowerShell, a partir da pasta do Mimic. Ajuste os dois valores à sua instalação.
 
-## License
+```powershell
+$env:MIMIC_HOST = "192.168.1.25"
+$env:MIMIC_LOCKFILE = "D:\Riot Games\League of Legends\lockfile"
+.\Iniciar-Mimic.cmd
+```
 
-Mimic and all of its components are released under the [MIT](https://github.com/molenzwiebel/Mimic/blob/master/LICENSE) license. Feel free to browse through the code as you like, and if you end up making any improvements or changes, please do not hesitate to make a pull request. :)
+## Desenvolver
+
+Use a raiz do repositório. Os projetos originais em [conduit](conduit), [rift](rift) e [web](web) foram preservados. O modo local está em [local](local) e reaproveita ícones de posições e o alerta sonoro da interface anterior.
+
+```sh
+npm ci
+npm start
+```
+
+| Comando | Resultado |
+| --- | --- |
+| `npm run demo` | Abre o servidor com dados simulados. |
+| `npm run build` | Gera a interface em `local/dist`. |
+| `node local/server/main.mjs --no-open` | Inicia o servidor já compilado sem abrir o navegador. Aceita também `--demo`. |
+| `npm test` | Testa pareamento, regras e adaptador do cliente. O teste de TLS requer OpenSSL. |
+| `npx playwright-core install chromium` | Instala Chromium para os testes de navegador. Pode-se indicar um executável existente em `CHROMIUM_PATH`. |
+| `npm run test:e2e` | Compila, decodifica o QR renderizado e testa os fluxos com dois endereços de loopback. |
+| `npm run preview:offline` | Cria `portable/Mimic-previa.html` para explorar a interface sem servidor. Seu QR é ilustrativo. |
+| `npm run pack:win` | Gera `portable/Mimic`. Aponte `MIMIC_NODE_DIR` para uma distribuição oficial Windows x64 do Node extraída, com `node.exe` e `LICENSE`. |
+
+## Créditos
+
+Fork de [molenzwiebel/Mimic](https://github.com/molenzwiebel/Mimic), distribuído sob a [licença MIT](LICENSE). A versão original foi marcada como descontinuada pelo autor.
+
+Mimic não tem o endosso da Riot Games e não representa a opinião dela nem das pessoas envolvidas na criação ou gestão de seus produtos. Riot Games e suas propriedades são marcas comerciais ou marcas registradas da Riot Games, Inc.

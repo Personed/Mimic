@@ -1,0 +1,160 @@
+import { locate, client } from './client.mjs'
+import { command, lobbyModel, draftModel, lobbyPath, draftPath, invitePath, readyPath, perksPath } from './model.mjs'
+
+const list = data => Array.isArray(data) ? data : []
+const named = ({ id, name }) => ({ id, name })
+const draftBase = '/lol-champ-select/v1/'
+const account = '/lol-summoner/v1/current-summoner'
+
+export class League {
+  constructor(find = locate, open = client) {
+    this.find = find
+    this.open = open
+  }
+  demo = false
+  state = { status: 'offline' }
+  get status() { return this.state.status }
+  snapshot() { return this.state }
+  start(publish) {
+    this.publish = publish
+    this.refresh()
+    this.interval = setInterval(() => this.refresh(), 3500)
+  }
+  stop() {
+    this.stopped = true
+    clearInterval(this.interval)
+    clearTimeout(this.timer)
+    this.disconnect()
+  }
+  disconnect() {
+    this.api?.close()
+    this.api = this.lock = this.queues = this.champions = this.identity = null
+  }
+  update(state) {
+    if (this.stopped) return
+    this.state = state
+    this.publish(state)
+  }
+  schedule(uri = '') {
+    if (uri.startsWith('/lol-game-queues/')) this.queues = null
+    if (!this.timer && !this.stopped) {
+      this.timer = setTimeout(() => { this.timer = null; this.refresh() }, 170)
+    }
+  }
+  async refresh() {
+    if (this.stopped) return
+    if (this.reading) return this.schedule()
+    this.reading = true
+    try {
+      const lock = await this.find()
+      if (this.stopped) return
+      if (!lock) {
+        this.disconnect()
+        return this.update({ status: 'offline' })
+      }
+      if (lock.port !== this.lock?.port || lock.auth !== this.lock?.auth) {
+        this.disconnect()
+        this.api = this.open(lock)
+        this.lock = lock
+      }
+      this.api.observe(uri => this.schedule(uri))
+      const { request } = this.api
+      const [me, phase] = await Promise.all([request(account), request('/lol-gameflow/v1/gameflow-phase')])
+      this.identity = me?.summonerId
+      if (!me?.summonerId) return this.update({ status: 'login' })
+      const name = me.gameName || me.displayName || 'Você'
+      if (['InProgress', 'Reconnect', 'GameStart', 'WaitingForStats', 'PreEndOfGame', 'EndOfGame'].includes(phase)) {
+        return this.update({ status: 'playing', name })
+      }
+      if (!this.queues?.length || Date.now() > this.queueExpiry) {
+        const queues = list(await request('/lol-game-queues/v1/queues'))
+        this.queues = queues.filter(q => q.category === 'PvP' && q.queueAvailability === 'Available')
+          .map(q => ({ id: q.id, name: q.description || q.name, mapId: q.mapId, mode: q.gameMode }))
+          .sort((a, b) => Number(b.mapId === 11) - Number(a.mapId === 11))
+        this.queueExpiry = Date.now() + 60000
+      }
+      const draft = phase === 'ChampSelect'
+      const [lobby, invites, search, ready, selection] = await Promise.all([
+        draft ? null : request(lobbyPath), draft ? [] : request(invitePath),
+        draft ? null : request('/lol-matchmaking/v1/search'),
+        draft ? null : request(readyPath), draft ? request(draftPath) : null
+      ])
+      const model = lobbyModel(lobby)
+      const self = model?.members.find(m => m.me)
+      if (self) { self.name = name; self.icon ??= me.profileIconId }
+      const check = ready || search?.readyCheck
+      this.update({
+        status: 'online', name, phase, queues: this.queues, lobby: model,
+        invites: list(invites).filter(i => i.state === 'Pending').map(i => ({
+          id: i.invitationId, name: i.fromSummonerName || 'Jogador', allowed: !!i.canAcceptInvitation,
+          queueId: i.gameConfig?.queueId
+        })),
+        penalty: Math.max(0, ...list(search?.errors).map(e => e.penaltyTimeRemaining || 0)),
+        queue: search?.isCurrentlyInQueue ? { time: search.timeInQueue, estimate: search.estimatedQueueTime } : null,
+        ready: check?.state === 'InProgress' ? { timer: check.timer, response: check.playerResponse } : null,
+        draft: draftModel(selection)
+      })
+    } catch {
+      if (!this.stopped) this.update({ status: 'unavailable' })
+    } finally { this.reading = false }
+  }
+  async run(action, a) {
+    if (!this.api || this.status !== 'online') throw Error('Offline')
+    const { request } = this.api
+    const { draft, lobby, queues } = this.state
+    if (action === 'suggestions') {
+      return list(await request('/lol-suggested-players/v1/suggested-players'))
+        .map(p => ({ id: p.summonerId, name: p.summonerName })).filter(p => p.id && p.name)
+    }
+    if (action === 'inviteName' && typeof a.name === 'string' && a.name.trim() && a.name.length <= 40) {
+      const found = await request('/lol-summoner/v1/summoners?name=' + encodeURIComponent(a.name.trim()))
+      return this.run('invite', { id: found?.summonerId })
+    }
+    if (draft && action === 'champions') {
+      const [grid, ids] = await Promise.all([request(draftBase + 'all-grid-champions'),
+        request(draftBase + (draft.action?.type === 'ban' ? 'bannable' : 'pickable') + '-champion-ids')])
+      this.champions = new Set(list(grid).map(c => c.id))
+      return list(grid).map(c => ({ ...named(c), available: !c.disabled && list(ids).includes(c.id) }))
+    }
+    if (action === 'portraits' && Array.isArray(a.ids) && a.ids.length <= 8) {
+      const profile = a.kind === 'profile'
+      const allowed = profile ? new Set(lobby?.members.map(m => m.icon)) : draft && this.champions
+      const ids = [...new Set(a.ids)].filter(id => Number.isSafeInteger(id) && id >= 0 && allowed?.has(id))
+      const prefix = '/lol-game-data/assets/v1/' + (profile ? 'profile-icons/' : 'champion-icons/')
+      const icons = await Promise.all(ids.map(async id => {
+        const icon = await request(prefix + id + (profile ? '.jpg' : '.png'), 'GET', undefined, true).catch(() => null)
+        return [id, icon]
+      }))
+      return Object.fromEntries(icons)
+    }
+    if (draft && action === 'loadout') {
+      // A queue may expose spells and runes without a skin carousel.
+      const optional = path => request(path).catch(() => null)
+      const [spells, skins, flow, pages] = await Promise.all([
+        optional('/lol-game-data/assets/v1/summoner-spells.json'), optional(draftBase + 'skin-carousel-skins'),
+        optional('/lol-gameflow/v1/session'), optional(perksPath + '/pages')
+      ])
+      const mode = flow?.gameData?.queue?.gameMode || queues.find(q => q.id === lobby?.queueId)?.mode || 'CLASSIC'
+      return {
+        spells: list(spells).filter(s => s.gameModes?.includes(mode)).map(named),
+        skins: list(skins).filter(s => !s.disabled && (s.unlocked || s.ownership?.owned || s.isBase)).map(named),
+        pages: list(pages).map(p => ({ ...named(p), active: p.current || p.isActive,
+          editable: p.isEditable, deletable: p.isDeletable, primaryStyleId: p.primaryStyleId,
+          subStyleId: p.subStyleId, selectedPerkIds: p.selectedPerkIds }))
+      }
+    }
+    if (draft && action === 'runes') {
+      const [styles, perks] = await Promise.all([request(perksPath + '/styles'), request(perksPath + '/perks')])
+      return {
+        styles: list(styles).map(s => ({ ...named(s), rows: s.slots.map(slot => slot.perks) })),
+        perks: Object.fromEntries(list(perks).map(p => [p.id, p.name]))
+      }
+    }
+    const [path, method, body] = command(this.state, action, a)
+    const result = await request(path, method, body)
+    if (action === 'savePage' && !a.id && Number.isSafeInteger(result?.id)) {
+      await request(perksPath + '/currentpage', 'PUT', result.id)
+    }
+    this.schedule()
+  }
+}
