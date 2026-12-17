@@ -2,17 +2,18 @@
 import { onMounted, ref, inject } from 'vue'
 import { X } from '@lucide/vue'
 
-defineProps({ title: String })
-defineEmits(['close'])
+const props = defineProps({ title: String, locked: Boolean })
+const emit = defineEmits(['close'])
+const close = () => { if (!props.locked) emit('close') }
 const dialog = ref()
 const { error } = inject('mimic', {})
 onMounted(() => dialog.value.showModal())
 </script>
 
 <template>
-  <dialog ref="dialog" :aria-label="title" @cancel.prevent="$emit('close')" @click.self="$emit('close')">
+  <dialog ref="dialog" :aria-label="title" @cancel.prevent="close" @click.self="close">
     <div class="sheet">
-      <header><h2>{{ title }}</h2><button class="icon" aria-label="Fechar" @click="$emit('close')"><X/></button></header>
+      <header><h2>{{ title }}</h2><button class="icon" aria-label="Fechar" :disabled="locked" @click="close"><X/></button></header>
       <p v-if="error" role="alert" class="sheet-error">{{ error }}</p>
       <slot/>
     </div>

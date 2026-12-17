@@ -78,7 +78,7 @@ onUnmounted(() => { clearTimeout(copyTimer); clearInterval(timer); clearInterval
         <div class="kicker"><span></span>{{ info.demo ? 'Demonstração' : 'League of Legends' }}</div>
         <template v-if="info.paired && !failed">
           <h1>Celular<br><em>{{ info.connected ? 'conectado.' : 'em pausa.' }}</em></h1>
-          <p>{{ info.connected ? 'Abra o lobby no celular. Deixe o League e o Mimic em execução neste computador.' : 'Volte à aba do Mimic no celular para retomar a sessão.' }}</p>
+          <p>{{ info.connected ? 'Use Jogar, Espólios e Loja no celular. Mantenha o League e o Mimic abertos no PC.' : 'Volte à aba do Mimic no celular para retomar a sessão.' }}</p>
         </template>
         <template v-else-if="failed || info.lan === false">
           <h1>Conexão<br><em>em pausa.</em></h1>
@@ -89,6 +89,7 @@ onUnmounted(() => { clearTimeout(copyTimer); clearInterval(timer); clearInterval
           <ol>
             <li><span><Wifi/></span><div>Use a <b>mesma rede</b> no computador e no celular.</div></li>
             <li><span><ScanLine/></span><div>Use a câmera para ler o <b>QR code</b> e abra o link.</div></li>
+            <li v-if="info.lan && !info.demo"><span><ShieldCheck/></span><div>O aparelho poderá abrir espólios e <b>gastar EA e RP</b>. Use apenas o seu celular.</div></li>
           </ol>
         </template>
       </div>
@@ -138,7 +139,7 @@ onUnmounted(() => { clearTimeout(copyTimer); clearInterval(timer); clearInterval
       <h3>O League não apareceu?</h3>
       <p>Abra o cliente e faça login. Se a instalação estiver em outro disco, indique o arquivo <code>lockfile</code> na variável <code>MIMIC_LOCKFILE</code> e reinicie o Mimic.</p>
       <h3><ShieldCheck/>Use uma rede confiável</h3>
-      <p>A página local usa HTTP. O QR e o link permitem controlar o lobby. Não os compartilhe. Para desligar o servidor, pressione Ctrl+C no terminal.</p>
+      <p>A página local usa HTTP. O QR e o link permitem controlar o lobby, abrir espólios e gastar EA e RP da conta conectada. Não os compartilhe. Para desligar o servidor, pressione Ctrl+C no terminal.</p>
       <Notice/>
     </Sheet></Transition>
   </main>

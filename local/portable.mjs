@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 
 // Use the official extracted Windows x64 Node distribution (node.exe + LICENSE).
+const { version } = JSON.parse(await readFile('package.json','utf8'))
 const runtime = process.env.MIMIC_NODE_DIR || dirname(process.execPath)
 const output = process.env.MIMIC_PACKAGE_DIR || 'portable/Mimic'
 await mkdir(output + '/runtime', {recursive:true})
@@ -23,14 +24,16 @@ const crlf = text => text.replace(/\r?\n/g, '\r\n')
 await writeFile(output + '/Iniciar-Mimic.cmd', crlf(await readFile('Iniciar-Mimic.cmd', 'utf8')))
 await writeFile(output + '/Demonstracao.cmd', crlf('@echo off\ncall "%~dp0Iniciar-Mimic.cmd" --demo\n'))
 await writeFile(output + '/Licencas.txt', notices)
-await writeFile(output + '/Leia-me.txt', crlf(`Mimic 3.0.0 para Windows x64 · versão para teste em rede local
+await writeFile(output + '/Leia-me.txt', crlf(`Mimic ${version} para Windows x64 · versão para teste em rede local
 
 Extraia a pasta inteira antes de abrir Iniciar-Mimic.cmd.
 Mantenha o terminal aberto e o League conectado. No celular, use o Wi-Fi da mesma rede e leia o QR.
 Se o navegador não abrir, use no PC o endereço exibido no terminal.
 Para experimentar sem o League, feche o servidor e abra Demonstracao.cmd.
-Para visualizar os ícones, busque e aceite uma partida simulada.
-Os retratos, as árvores de runas e os feitiços já estão no pacote.
+Antes de buscar partida, escolha Espólios ou Loja. A demonstração usa saldo e inventário simulados.
+No modo conectado, o aparelho pareado pode abrir espólios e gastar EA e RP reais da conta.
+Confira a conta, o item, a moeda e o total. Se faltar a confirmação, confira o cliente antes de repetir a ação.
+A integração com o League ainda precisa de validação no cliente real.
 
 Use só em rede privada confiável. A página inicial é entregue por HTTP.
 Não compartilhe o QR nem o link. Desconecte o celular no painel ou encerre com Ctrl+C.
@@ -40,6 +43,6 @@ Instalações personalizadas podem exigir MIMIC_LOCKFILE apontando para o lockfi
 Para escolher o adaptador, defina MIMIC_HOST com o IPv4 privado do PC antes de iniciar.
 O pacote inclui Node.js para Windows x64. Não requer instalar o Node nem executar como administrador.
 
-Documentação e limites de compatibilidade em https://github.com/Personed/Mimic/tree/v3.0.0
+Documentação e limites de compatibilidade em https://github.com/Personed/Mimic/tree/feat/espolios-loja
 `))
 console.log(output)

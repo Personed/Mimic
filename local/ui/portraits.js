@@ -4,6 +4,7 @@ import { inject, onUnmounted, reactive } from 'vue'
 // the text controls usable, even if a patch reorganizes the client's assets.
 export function portraits(kind) {
   const { request, demo } = inject('mimic')
+  const collection = kind === 'collection'
   const icons = reactive({})
   const pending = new Set()
   let timer, disposed = false, active = false
@@ -11,14 +12,14 @@ export function portraits(kind) {
     timer = null
     if (disposed || active || !pending.size) return
     active = true
-    const ids = [...pending].slice(0,8)
-    const result = await request('portraits', {kind,ids}).catch(() => ({}))
+    const ids = [...pending].slice(0,collection ? 2 : 8)
+    const result = await request(collection ? 'collectionArt' : 'portraits', {kind,ids}).catch(() => ({}))
     for (const id of ids) {
       icons[id] = result[id] || null
       pending.delete(id)
     }
     active = false
-    if (!disposed && pending.size) timer = setTimeout(flush, 500)
+    if (!disposed && pending.size) timer = setTimeout(flush, collection ? 260 : 500)
   }
   const observer = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {

@@ -1,3 +1,5 @@
+import { demoCollection } from './demo-collection.mjs'
+import { collectionActions, canBrowse } from './collection.mjs'
 import { command } from './model.mjs'
 import catalog from '../icons/catalog.json' with { type:'json' }
 
@@ -20,6 +22,7 @@ export class Demo {
   demo = true
   status = 'online'
   state = { status: 'online', name: 'Atlas', queues, invites: [], lobby: null }
+  collection = demoCollection(this.state)
   pages = [{ id: 1, name: 'Página principal', editable: true, deletable: true, active: true,
     primaryStyleId: 8000, subStyleId: 8100, selectedPerkIds: [8005, 9111, 9104, 8014, 8139, 8105, 5005, 5008, 5011] }]
   snapshot() { return this.state }
@@ -56,7 +59,11 @@ export class Demo {
     } else return
     this.publish(s)
   }
-  async run(action, a) {
+  async run(action, a = {}, active) {
+    if (collectionActions.has(action)) {
+      if (!canBrowse(this.state)) throw Error('Aguarde o lobby')
+      return this.collection.run(action, a, active)
+    }
     const s = this.state, members = s.lobby?.members, d = s.draft
     const player = d?.allies[0]
     if (action === 'suggestions') return friends.filter(f => !members.some(m => m.id === f.id))

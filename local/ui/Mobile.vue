@@ -1,18 +1,21 @@
 <script setup>
 import { inject, computed, ref, watch, provide, onUnmounted } from 'vue'
-import { Bell, Wifi, ScanLine, Unplug, RefreshCw, Monitor, Volume2, VolumeX, Gamepad2, LoaderCircle, Check, Settings2 } from '@lucide/vue'
+import { PackageOpen, Swords, Store, Bell, Wifi, ScanLine, Unplug, RefreshCw, Monitor, Volume2, VolumeX, Gamepad2, LoaderCircle, Check, Settings2 } from '@lucide/vue'
 import { useSession } from './session'
 import Brand from './Brand.vue'
 import Scene from './Scene.vue'
 import Sheet from './Sheet.vue'
 import Notice from './Notice.vue'
 import Lobby from './Lobby.vue'
+import Collection from './Collection.vue'
 import Match from './Match.vue'
 import Draft from './Draft.vue'
 import sound from '../../web/src/static/queue-pop.mp3'
 import './mobile.css'
 
 const { status, state, demo, connect, request, unlink } = inject('offlineSession', useSession, true)
+const tab = ref('lobby')
+const tabs = [['lobby', 'Jogar', Swords], ['loot', 'Espólios', PackageOpen], ['store', 'Loja', Store]]
 const settings = ref(false), invites = ref(false), busy = ref(false), error = ref('')
 const audio = new Audio(sound), audible = ref(false)
 let timer
@@ -62,6 +65,7 @@ function ring() {
   audio.play().catch(() => { audible.value = false; warn('Som bloqueado pelo navegador.') })
 }
 watch(screen, next => {
+  tab.value = 'lobby'
   settings.value = invites.value = false
   if (next === 'ready' && audible.value) ring()
   else audio.pause()
@@ -80,6 +84,10 @@ provide('mimic', { busy, run, state, request, warn, error, demo })
         <button class="icon" aria-label="Conexão e som" @click="settings = true"><Settings2/></button>
       </div>
     </header>
+    <nav v-if="screen === 'lobby'" class="mobile-tabs" aria-label="Seções">
+      <button v-for="[key, label, icon] in tabs" :key="key" :aria-pressed="tab === key"
+        :disabled="busy" @click="tab=key"><component :is="icon"/>{{ label }}</button>
+    </nav>
     <Transition name="step" mode="out-in">
       <section v-if="notice" class="waiting" :key="screen">
         <div class="vista"><Scene/></div>
@@ -88,6 +96,7 @@ provide('mimic', { busy, run, state, request, warn, error, demo })
         <p>{{ notice[2] }}</p>
         <button v-if="screen === 'retry'" class="secondary" @click="connect">Reconectar agora</button>
       </section>
+      <Collection v-else-if="screen === 'lobby' && tab !== 'lobby'" :key="tab" :store="tab === 'store'"/>
       <Lobby v-else-if="screen === 'lobby'"/>
       <Match v-else-if="screen === 'queue' || screen === 'ready'" :key="screen" :mode="screen"/>
       <Draft v-else-if="screen === 'draft'"/>

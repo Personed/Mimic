@@ -1,3 +1,4 @@
+import { Collection, collectionActions, canBrowse } from './collection.mjs'
 import { locate, client } from './client.mjs'
 import { command, lobbyModel, draftModel, lobbyPath, draftPath, invitePath, readyPath, perksPath } from './model.mjs'
 
@@ -28,10 +29,11 @@ export class League {
   }
   disconnect() {
     this.api?.close()
-    this.api = this.lock = this.queues = this.champions = this.identity = null
+    this.collection = this.api = this.lock = this.queues = this.champions = this.identity = null
   }
   update(state) {
     if (this.stopped) return
+    if (!canBrowse(state)) this.collection = null
     this.state = state
     this.publish(state)
   }
@@ -60,6 +62,7 @@ export class League {
       this.api.observe(uri => this.schedule(uri))
       const { request } = this.api
       const [me, phase] = await Promise.all([request(account), request('/lol-gameflow/v1/gameflow-phase')])
+      if (this.identity !== me?.summonerId) this.collection = null
       this.identity = me?.summonerId
       if (!me?.summonerId) return this.update({ status: 'login' })
       const name = me.gameName || me.displayName || 'Você'
@@ -98,10 +101,22 @@ export class League {
       if (!this.stopped) this.update({ status: 'unavailable' })
     } finally { this.reading = false }
   }
-  async run(action, a) {
+  async run(action, a, active) {
     if (!this.api || this.status !== 'online') throw Error('Offline')
     const { request } = this.api
     const { draft, lobby, queues } = this.state
+    if (collectionActions.has(action)) {
+      if (!canBrowse(this.state) || !this.identity) throw Error('Aguarde o lobby')
+      const identity = this.identity
+      const instance = this.collection ??= new Collection(request, async () => {
+        const [me, phase] = await Promise.all([request(account), request('/lol-gameflow/v1/gameflow-phase')])
+        return this.collection === instance && identity === this.identity && me?.summonerId === identity &&
+          canBrowse(this.state) && ['None','Lobby'].includes(phase)
+      })
+      const result = await instance.run(action, a, active)
+      if (instance !== this.collection) throw Error('Sessão alterada')
+      return result
+    }
     if (action === 'suggestions') {
       return list(await request('/lol-suggested-players/v1/suggested-players'))
         .map(p => ({ id: p.summonerId, name: p.summonerName })).filter(p => p.id && p.name)
