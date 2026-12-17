@@ -1,4 +1,5 @@
 import { command } from './model.mjs'
+import catalog from '../icons/catalog.json' with { type:'json' }
 
 // No client or network access. All demo mutations disappear at shutdown.
 const queues = [
@@ -8,23 +9,19 @@ const queues = [
   { id: 440, name: 'Ranqueada Flex', mapId: 11 },
   { id: 1090, name: 'Teamfight Tactics', mapId: 22 }
 ]
-const options = names => names.map((name, i) => ({ id: i + 1, name, available: true }))
-const champions = options(['Ahri', 'Akali', 'Ashe', 'Braum', 'Caitlyn', 'Diana', 'Ekko', 'Ezreal', 'Fiora', 'Garen', 'Jinx', 'Karma', 'Lux', 'Nami', 'Orianna', 'Riven', 'Senna', 'Sona', 'Talon', 'Vex', 'Zed'])
-const friends = options(['Nox', 'Luma', 'Aster', 'Echo']).map(f => ({ ...f, id: f.id + 20 }))
-const spells = options(['Flash', 'Incendiar', 'Curar', 'Teleporte', 'Golpear', 'Barreira'])
+const champions = Object.entries(catalog.champion).map(([id, { name }]) => ({ id:Number(id), name }))
+const friends = ['Nox', 'Luma', 'Aster', 'Echo'].map((name,i) => ({ name, id:i+21 }))
 const roles = ['MIDDLE', 'TOP', 'JUNGLE', 'BOTTOM', 'UTILITY']
-const styles = options(['Precisão', 'Dominação', 'Feitiçaria']).map(style => ({
-  ...style, rows: Array.from({ length: 7 }, (_, i) => [1, 2, 3].map(n => style.id * 100 + 10 * i + n))
-}))
-const perks = Object.fromEntries(styles.flatMap(style => style.rows.flat().map(id =>
-  [id, ['Ímpeto', 'Foco', 'Pulso'][id % 10 - 1] + ' ' + Math.floor(id % 100 / 10)])))
+const styles = catalog.styles
+const perks = Object.fromEntries(Object.entries(catalog.rune).map(([id,r]) => [id,r.name]))
+const spells = aram => [4,14,7,21,3,1,6,...(aram ? [32,13] : [12,11])].map(id => ({id, name:catalog.spell[id].name}))
 
 export class Demo {
   demo = true
   status = 'online'
   state = { status: 'online', name: 'Atlas', queues, invites: [], lobby: null }
   pages = [{ id: 1, name: 'Página principal', editable: true, deletable: true, active: true,
-    primaryStyleId: 1, subStyleId: 2, selectedPerkIds: [101, 111, 121, 131, 211, 221, 141, 151, 161] }]
+    primaryStyleId: 8000, subStyleId: 8100, selectedPerkIds: [8005, 9111, 9104, 8014, 8139, 8105, 5005, 5008, 5011] }]
   snapshot() { return this.state }
   start(publish) {
     this.publish = publish
@@ -49,9 +46,9 @@ export class Demo {
         const aram = s.lobby.mapId === 12
         s.draft = {
           phase: aram ? 'FINALIZATION' : 'BAN_PICK', seconds: 60, bench: aram ? [6, 7, 8] : [], rerolls: aram ? 2 : 0,
-          allies: roles.map((role, i) => ({ me: !i, role, champion: i || (aram ? 5 : 0), spells: [1, 2] })),
-          rivals: roles.map((role, i) => ({ role, champion: i < 3 ? i + 9 : 0 })),
-          action: aram ? null : { id: 1, type: 'pick', active: true }, bans: [12, 13, 16]
+          allies: roles.map((role, i) => ({ me: !i, role, champion: [aram ? 51 : 0, 86, 245, 222, 201][i], spells: [4, 14] })),
+          rivals: roles.map((role, i) => ({ role, champion: [114, 131, 103, 0, 0][i] })),
+          action: aram ? null : { id: 1, type: 'pick', active: true }, bans: aram ? [] : [43, 99, 92]
         }
       } else if (++s.ready.timer >= 12) s.ready = s.queue = null
     } else if (s.queue) {
@@ -63,9 +60,12 @@ export class Demo {
     const s = this.state, members = s.lobby?.members, d = s.draft
     const player = d?.allies[0]
     if (action === 'suggestions') return friends.filter(f => !members.some(m => m.id === f.id))
-    if (action === 'champions') return champions
+    if (action === 'champions') {
+      const taken = new Set([...d.allies, ...d.rivals].filter(p => !p.me).map(p => p.champion))
+      return champions.map(c => ({ ...c, available:!taken.has(c.id) }))
+    }
     if (action === 'runes') return { styles, perks }
-    if (action === 'loadout') return { spells, pages: this.pages, skins: ['Clássica', 'Celeste'].map((name, i) => ({ id: player.champion * 1000 + i, name })) }
+    if (action === 'loadout') return { spells:spells(s.lobby.mapId === 12), pages: this.pages, skins: ['Clássica', 'Celeste'].map((name, i) => ({ id: player.champion * 1000 + i, name })) }
     if (action === 'inviteName') {
       if (!a.name?.trim()) throw Error()
       a = { id: Date.now(), name: a.name.trim() }

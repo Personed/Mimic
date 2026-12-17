@@ -9,7 +9,7 @@ import { privateIP } from './network.mjs'
 const pc = '127.0.0.1'
 const secret = () => randomBytes(32).toString('base64url')
 const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2',
-  svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg' }
+  webp: 'image/webp', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg' }
 
 async function asset(path, res) {
   const file = path === '/' || path === '/play' ? 'index.html' : path.slice(1)

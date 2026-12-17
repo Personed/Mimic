@@ -1,0 +1,1343 @@
+{
+  "patch": "16.24.1",
+  "columns": 10,
+  "champion": {
+    "1": {
+      "name": "Annie",
+      "index": 8
+    },
+    "2": {
+      "name": "Olaf",
+      "index": 97
+    },
+    "3": {
+      "name": "Galio",
+      "index": 36
+    },
+    "4": {
+      "name": "Twisted Fate",
+      "index": 142
+    },
+    "5": {
+      "name": "Xin Zhao",
+      "index": 159
+    },
+    "6": {
+      "name": "Urgot",
+      "index": 145
+    },
+    "7": {
+      "name": "LeBlanc",
+      "index": 69
+    },
+    "8": {
+      "name": "Vladimir",
+      "index": 154
+    },
+    "9": {
+      "name": "Fiddlesticks",
+      "index": 33
+    },
+    "10": {
+      "name": "Kayle",
+      "index": 61
+    },
+    "11": {
+      "name": "Master Yi",
+      "index": 81
+    },
+    "12": {
+      "name": "Alistar",
+      "index": 4
+    },
+    "13": {
+      "name": "Ryze",
+      "index": 114
+    },
+    "14": {
+      "name": "Sion",
+      "index": 124
+    },
+    "15": {
+      "name": "Sivir",
+      "index": 125
+    },
+    "16": {
+      "name": "Soraka",
+      "index": 129
+    },
+    "17": {
+      "name": "Teemo",
+      "index": 137
+    },
+    "18": {
+      "name": "Tristana",
+      "index": 139
+    },
+    "19": {
+      "name": "Warwick",
+      "index": 156
+    },
+    "20": {
+      "name": "Nunu e Willump",
+      "index": 96
+    },
+    "21": {
+      "name": "Miss Fortune",
+      "index": 84
+    },
+    "22": {
+      "name": "Ashe",
+      "index": 10
+    },
+    "23": {
+      "name": "Tryndamere",
+      "index": 141
+    },
+    "24": {
+      "name": "Jax",
+      "index": 51
+    },
+    "25": {
+      "name": "Morgana",
+      "index": 87
+    },
+    "26": {
+      "name": "Zilean",
+      "index": 170
+    },
+    "27": {
+      "name": "Singed",
+      "index": 123
+    },
+    "28": {
+      "name": "Evelynn",
+      "index": 31
+    },
+    "29": {
+      "name": "Twitch",
+      "index": 143
+    },
+    "30": {
+      "name": "Karthus",
+      "index": 58
+    },
+    "31": {
+      "name": "Cho'Gath",
+      "index": 23
+    },
+    "32": {
+      "name": "Amumu",
+      "index": 6
+    },
+    "33": {
+      "name": "Rammus",
+      "index": 106
+    },
+    "34": {
+      "name": "Anivia",
+      "index": 7
+    },
+    "35": {
+      "name": "Shaco",
+      "index": 120
+    },
+    "36": {
+      "name": "Dr. Mundo",
+      "index": 28
+    },
+    "37": {
+      "name": "Sona",
+      "index": 128
+    },
+    "38": {
+      "name": "Kassadin",
+      "index": 59
+    },
+    "39": {
+      "name": "Irelia",
+      "index": 47
+    },
+    "40": {
+      "name": "Janna",
+      "index": 49
+    },
+    "41": {
+      "name": "Gangplank",
+      "index": 37
+    },
+    "42": {
+      "name": "Corki",
+      "index": 24
+    },
+    "43": {
+      "name": "Karma",
+      "index": 57
+    },
+    "44": {
+      "name": "Taric",
+      "index": 136
+    },
+    "45": {
+      "name": "Veigar",
+      "index": 148
+    },
+    "48": {
+      "name": "Trundle",
+      "index": 140
+    },
+    "50": {
+      "name": "Swain",
+      "index": 130
+    },
+    "51": {
+      "name": "Caitlyn",
+      "index": 20
+    },
+    "53": {
+      "name": "Blitzcrank",
+      "index": 16
+    },
+    "54": {
+      "name": "Malphite",
+      "index": 78
+    },
+    "55": {
+      "name": "Katarina",
+      "index": 60
+    },
+    "56": {
+      "name": "Nocturne",
+      "index": 95
+    },
+    "57": {
+      "name": "Maokai",
+      "index": 80
+    },
+    "58": {
+      "name": "Renekton",
+      "index": 110
+    },
+    "59": {
+      "name": "Jarvan IV",
+      "index": 50
+    },
+    "60": {
+      "name": "Elise",
+      "index": 30
+    },
+    "61": {
+      "name": "Orianna",
+      "index": 98
+    },
+    "62": {
+      "name": "Wukong",
+      "index": 85
+    },
+    "63": {
+      "name": "Brand",
+      "index": 17
+    },
+    "64": {
+      "name": "Lee Sin",
+      "index": 70
+    },
+    "67": {
+      "name": "Vayne",
+      "index": 147
+    },
+    "68": {
+      "name": "Rumble",
+      "index": 113
+    },
+    "69": {
+      "name": "Cassiopeia",
+      "index": 22
+    },
+    "72": {
+      "name": "Skarner",
+      "index": 126
+    },
+    "74": {
+      "name": "Heimerdinger",
+      "index": 44
+    },
+    "75": {
+      "name": "Nasus",
+      "index": 90
+    },
+    "76": {
+      "name": "Nidalee",
+      "index": 93
+    },
+    "77": {
+      "name": "Udyr",
+      "index": 144
+    },
+    "78": {
+      "name": "Poppy",
+      "index": 101
+    },
+    "79": {
+      "name": "Gragas",
+      "index": 40
+    },
+    "80": {
+      "name": "Pantheon",
+      "index": 100
+    },
+    "81": {
+      "name": "Ezreal",
+      "index": 32
+    },
+    "82": {
+      "name": "Mordekaiser",
+      "index": 86
+    },
+    "83": {
+      "name": "Yorick",
+      "index": 162
+    },
+    "84": {
+      "name": "Akali",
+      "index": 2
+    },
+    "85": {
+      "name": "Kennen",
+      "index": 63
+    },
+    "86": {
+      "name": "Garen",
+      "index": 38
+    },
+    "89": {
+      "name": "Leona",
+      "index": 71
+    },
+    "90": {
+      "name": "Malzahar",
+      "index": 79
+    },
+    "91": {
+      "name": "Talon",
+      "index": 135
+    },
+    "92": {
+      "name": "Riven",
+      "index": 112
+    },
+    "96": {
+      "name": "Kog'Maw",
+      "index": 67
+    },
+    "98": {
+      "name": "Shen",
+      "index": 121
+    },
+    "99": {
+      "name": "Lux",
+      "index": 77
+    },
+    "101": {
+      "name": "Xerath",
+      "index": 158
+    },
+    "102": {
+      "name": "Shyvana",
+      "index": 122
+    },
+    "103": {
+      "name": "Ahri",
+      "index": 1
+    },
+    "104": {
+      "name": "Graves",
+      "index": 41
+    },
+    "105": {
+      "name": "Fizz",
+      "index": 35
+    },
+    "106": {
+      "name": "Volibear",
+      "index": 155
+    },
+    "107": {
+      "name": "Rengar",
+      "index": 111
+    },
+    "110": {
+      "name": "Varus",
+      "index": 146
+    },
+    "111": {
+      "name": "Nautilus",
+      "index": 91
+    },
+    "112": {
+      "name": "Viktor",
+      "index": 153
+    },
+    "113": {
+      "name": "Sejuani",
+      "index": 116
+    },
+    "114": {
+      "name": "Fiora",
+      "index": 34
+    },
+    "115": {
+      "name": "Ziggs",
+      "index": 169
+    },
+    "117": {
+      "name": "Lulu",
+      "index": 76
+    },
+    "119": {
+      "name": "Draven",
+      "index": 27
+    },
+    "120": {
+      "name": "Hecarim",
+      "index": 43
+    },
+    "121": {
+      "name": "Kha'Zix",
+      "index": 64
+    },
+    "122": {
+      "name": "Darius",
+      "index": 25
+    },
+    "126": {
+      "name": "Jayce",
+      "index": 52
+    },
+    "127": {
+      "name": "Lissandra",
+      "index": 73
+    },
+    "131": {
+      "name": "Diana",
+      "index": 26
+    },
+    "133": {
+      "name": "Quinn",
+      "index": 104
+    },
+    "134": {
+      "name": "Syndra",
+      "index": 132
+    },
+    "136": {
+      "name": "Aurelion Sol",
+      "index": 11
+    },
+    "141": {
+      "name": "Kayn",
+      "index": 62
+    },
+    "142": {
+      "name": "Zoe",
+      "index": 171
+    },
+    "143": {
+      "name": "Zyra",
+      "index": 172
+    },
+    "145": {
+      "name": "Kai'Sa",
+      "index": 55
+    },
+    "147": {
+      "name": "Seraphine",
+      "index": 118
+    },
+    "150": {
+      "name": "Gnar",
+      "index": 39
+    },
+    "154": {
+      "name": "Zac",
+      "index": 166
+    },
+    "157": {
+      "name": "Yasuo",
+      "index": 160
+    },
+    "161": {
+      "name": "Vel'Koz",
+      "index": 149
+    },
+    "163": {
+      "name": "Taliyah",
+      "index": 134
+    },
+    "164": {
+      "name": "Camille",
+      "index": 21
+    },
+    "166": {
+      "name": "Akshan",
+      "index": 3
+    },
+    "200": {
+      "name": "Bel'Veth",
+      "index": 15
+    },
+    "201": {
+      "name": "Braum",
+      "index": 18
+    },
+    "202": {
+      "name": "Jhin",
+      "index": 53
+    },
+    "203": {
+      "name": "Kindred",
+      "index": 65
+    },
+    "221": {
+      "name": "Zeri",
+      "index": 168
+    },
+    "222": {
+      "name": "Jinx",
+      "index": 54
+    },
+    "223": {
+      "name": "Tahm Kench",
+      "index": 133
+    },
+    "233": {
+      "name": "Briar",
+      "index": 19
+    },
+    "234": {
+      "name": "Viego",
+      "index": 152
+    },
+    "235": {
+      "name": "Senna",
+      "index": 117
+    },
+    "236": {
+      "name": "Lucian",
+      "index": 75
+    },
+    "238": {
+      "name": "Zed",
+      "index": 167
+    },
+    "240": {
+      "name": "Kled",
+      "index": 66
+    },
+    "245": {
+      "name": "Ekko",
+      "index": 29
+    },
+    "246": {
+      "name": "Qiyana",
+      "index": 103
+    },
+    "254": {
+      "name": "Vi",
+      "index": 151
+    },
+    "266": {
+      "name": "Aatrox",
+      "index": 0
+    },
+    "267": {
+      "name": "Nami",
+      "index": 89
+    },
+    "268": {
+      "name": "Azir",
+      "index": 13
+    },
+    "350": {
+      "name": "Yuumi",
+      "index": 164
+    },
+    "360": {
+      "name": "Samira",
+      "index": 115
+    },
+    "412": {
+      "name": "Thresh",
+      "index": 138
+    },
+    "420": {
+      "name": "Illaoi",
+      "index": 46
+    },
+    "421": {
+      "name": "Rek'Sai",
+      "index": 107
+    },
+    "427": {
+      "name": "Ivern",
+      "index": 48
+    },
+    "429": {
+      "name": "Kalista",
+      "index": 56
+    },
+    "432": {
+      "name": "Bardo",
+      "index": 14
+    },
+    "497": {
+      "name": "Rakan",
+      "index": 105
+    },
+    "498": {
+      "name": "Xayah",
+      "index": 157
+    },
+    "516": {
+      "name": "Ornn",
+      "index": 99
+    },
+    "517": {
+      "name": "Sylas",
+      "index": 131
+    },
+    "518": {
+      "name": "Neeko",
+      "index": 92
+    },
+    "523": {
+      "name": "Aphelios",
+      "index": 9
+    },
+    "526": {
+      "name": "Rell",
+      "index": 108
+    },
+    "555": {
+      "name": "Pyke",
+      "index": 102
+    },
+    "711": {
+      "name": "Vex",
+      "index": 150
+    },
+    "777": {
+      "name": "Yone",
+      "index": 161
+    },
+    "799": {
+      "name": "Ambessa",
+      "index": 5
+    },
+    "800": {
+      "name": "Mel",
+      "index": 82
+    },
+    "804": {
+      "name": "Yunara",
+      "index": 163
+    },
+    "805": {
+      "name": "Locke",
+      "index": 74
+    },
+    "875": {
+      "name": "Sett",
+      "index": 119
+    },
+    "876": {
+      "name": "Lillia",
+      "index": 72
+    },
+    "887": {
+      "name": "Gwen",
+      "index": 42
+    },
+    "888": {
+      "name": "Renata Glasc",
+      "index": 109
+    },
+    "893": {
+      "name": "Aurora",
+      "index": 12
+    },
+    "895": {
+      "name": "Nilah",
+      "index": 94
+    },
+    "897": {
+      "name": "K'Sante",
+      "index": 68
+    },
+    "901": {
+      "name": "Smolder",
+      "index": 127
+    },
+    "902": {
+      "name": "Milio",
+      "index": 83
+    },
+    "904": {
+      "name": "Zaahen",
+      "index": 165
+    },
+    "910": {
+      "name": "Hwei",
+      "index": 45
+    },
+    "950": {
+      "name": "Naafiri",
+      "index": 88
+    }
+  },
+  "spell": {
+    "1": {
+      "name": "Purificar",
+      "index": 3
+    },
+    "3": {
+      "name": "Exaustão",
+      "index": 10
+    },
+    "4": {
+      "name": "Flash",
+      "index": 12
+    },
+    "6": {
+      "name": "Fantasma",
+      "index": 15
+    },
+    "7": {
+      "name": "Curar",
+      "index": 17
+    },
+    "11": {
+      "name": "Golpear",
+      "index": 25
+    },
+    "12": {
+      "name": "Teleporte",
+      "index": 30
+    },
+    "13": {
+      "name": "Clareza",
+      "index": 19
+    },
+    "14": {
+      "name": "Incendiar",
+      "index": 8
+    },
+    "21": {
+      "name": "Barreira",
+      "index": 0
+    },
+    "30": {
+      "name": "Ao Rei!",
+      "index": 21
+    },
+    "31": {
+      "name": "Arremesso de Poro",
+      "index": 22
+    },
+    "32": {
+      "name": "Marca",
+      "index": 28
+    },
+    "39": {
+      "name": "Marca",
+      "index": 27
+    },
+    "54": {
+      "name": "A definir",
+      "index": 32
+    },
+    "55": {
+      "name": "Placeholder e Atacar-Golpear",
+      "index": 33
+    },
+    "71": {
+      "name": "Purificar",
+      "index": 4
+    },
+    "73": {
+      "name": "Exaustão",
+      "index": 11
+    },
+    "74": {
+      "name": "Flash",
+      "index": 13
+    },
+    "75": {
+      "name": "Clarividência",
+      "index": 7
+    },
+    "76": {
+      "name": "Fantasma",
+      "index": 16
+    },
+    "77": {
+      "name": "Curar",
+      "index": 18
+    },
+    "705": {
+      "name": "Fortificar",
+      "index": 14
+    },
+    "709": {
+      "name": "Revigorar",
+      "index": 23
+    },
+    "711": {
+      "name": "Golpear",
+      "index": 26
+    },
+    "712": {
+      "name": "Teleporte",
+      "index": 31
+    },
+    "713": {
+      "name": "Clareza",
+      "index": 20
+    },
+    "714": {
+      "name": "Incendiar",
+      "index": 9
+    },
+    "716": {
+      "name": "Surto",
+      "index": 2
+    },
+    "720": {
+      "name": "Promover",
+      "index": 29
+    },
+    "721": {
+      "name": "Barreira",
+      "index": 1
+    },
+    "777": {
+      "name": "Reviver",
+      "index": 24
+    },
+    "2201": {
+      "name": "Fuga",
+      "index": 6
+    },
+    "2202": {
+      "name": "Flash",
+      "index": 5
+    }
+  },
+  "rune": {
+    "5001": {
+      "name": "Vida progressiva",
+      "index": 71
+    },
+    "5005": {
+      "name": "Velocidade de ataque",
+      "index": 68
+    },
+    "5007": {
+      "name": "Aceleração de habilidade",
+      "index": 69
+    },
+    "5008": {
+      "name": "Força adaptativa",
+      "index": 67
+    },
+    "5010": {
+      "name": "Velocidade de movimento",
+      "index": 70
+    },
+    "5011": {
+      "name": "Vida",
+      "index": 72
+    },
+    "5013": {
+      "name": "Tenacidade",
+      "index": 73
+    },
+    "8000": {
+      "name": "Precisão",
+      "index": 26
+    },
+    "8005": {
+      "name": "Pressione o Ataque",
+      "index": 27
+    },
+    "8008": {
+      "name": "Ritmo Fatal",
+      "index": 28
+    },
+    "8009": {
+      "name": "Presença de Espírito",
+      "index": 33
+    },
+    "8010": {
+      "name": "Conquistador",
+      "index": 30
+    },
+    "8014": {
+      "name": "Golpe de Misericórdia",
+      "index": 37
+    },
+    "8017": {
+      "name": "Dilacerar",
+      "index": 38
+    },
+    "8021": {
+      "name": "Agilidade nos Pés",
+      "index": 29
+    },
+    "8100": {
+      "name": "Dominação",
+      "index": 0
+    },
+    "8105": {
+      "name": "Caça Incansável",
+      "index": 11
+    },
+    "8106": {
+      "name": "Caça Suprema",
+      "index": 12
+    },
+    "8112": {
+      "name": "Eletrocutar",
+      "index": 1
+    },
+    "8126": {
+      "name": "Golpe Desleal",
+      "index": 4
+    },
+    "8128": {
+      "name": "Colheita Sombria",
+      "index": 2
+    },
+    "8135": {
+      "name": "Caçador de Tesouros",
+      "index": 10
+    },
+    "8137": {
+      "name": "Sexto Sentido",
+      "index": 7
+    },
+    "8139": {
+      "name": "Gosto de Sangue",
+      "index": 5
+    },
+    "8140": {
+      "name": "Lembranças Aterrorizantes",
+      "index": 8
+    },
+    "8141": {
+      "name": "Sentinela Profunda",
+      "index": 9
+    },
+    "8143": {
+      "name": "Impacto Repentino",
+      "index": 6
+    },
+    "8200": {
+      "name": "Feitiçaria",
+      "index": 53
+    },
+    "8210": {
+      "name": "Transcendência",
+      "index": 61
+    },
+    "8214": {
+      "name": "Invocar Aery",
+      "index": 54
+    },
+    "8224": {
+      "name": "Arcanista do Axioma",
+      "index": 58
+    },
+    "8226": {
+      "name": "Faixa de Fluxo de Mana",
+      "index": 59
+    },
+    "8229": {
+      "name": "Cometa Arcano",
+      "index": 55
+    },
+    "8230": {
+      "name": "Avanço da Tempestade",
+      "index": 56
+    },
+    "8232": {
+      "name": "Caminhar Sobre as Águas",
+      "index": 65
+    },
+    "8233": {
+      "name": "Foco Absoluto",
+      "index": 63
+    },
+    "8234": {
+      "name": "Celeridade",
+      "index": 62
+    },
+    "8236": {
+      "name": "Tempestade Crescente",
+      "index": 66
+    },
+    "8237": {
+      "name": "Chamuscar",
+      "index": 64
+    },
+    "8242": {
+      "name": "Inabalável",
+      "index": 52
+    },
+    "8275": {
+      "name": "Manto de Nimbus",
+      "index": 60
+    },
+    "8299": {
+      "name": "Até a Morte",
+      "index": 39
+    },
+    "8300": {
+      "name": "Inspiração",
+      "index": 13
+    },
+    "8304": {
+      "name": "Calçados Mágicos",
+      "index": 18
+    },
+    "8306": {
+      "name": "Flashtração Hextec",
+      "index": 17
+    },
+    "8313": {
+      "name": "Tônico Triplo",
+      "index": 20
+    },
+    "8316": {
+      "name": "Quebra-galho",
+      "index": 25
+    },
+    "8321": {
+      "name": "Reembolso",
+      "index": 19
+    },
+    "8345": {
+      "name": "Entrega de Biscoitos",
+      "index": 22
+    },
+    "8347": {
+      "name": "Perspicácia Cósmica",
+      "index": 23
+    },
+    "8351": {
+      "name": "Aprimoramento Glacial",
+      "index": 14
+    },
+    "8352": {
+      "name": "Tônico de Distorção no Tempo",
+      "index": 21
+    },
+    "8360": {
+      "name": "Livro de Feitiços Deslacrado",
+      "index": 15
+    },
+    "8369": {
+      "name": "Primeiro Ataque",
+      "index": 16
+    },
+    "8400": {
+      "name": "Determinação",
+      "index": 40
+    },
+    "8401": {
+      "name": "Golpe de Escudo",
+      "index": 46
+    },
+    "8410": {
+      "name": "Velocidade de Aproximação",
+      "index": 24
+    },
+    "8429": {
+      "name": "Condicionamento",
+      "index": 47
+    },
+    "8437": {
+      "name": "Aperto dos Mortos-Vivos",
+      "index": 41
+    },
+    "8439": {
+      "name": "Pós-choque",
+      "index": 42
+    },
+    "8444": {
+      "name": "Ventos Revigorantes",
+      "index": 48
+    },
+    "8446": {
+      "name": "Demolir",
+      "index": 44
+    },
+    "8451": {
+      "name": "Crescimento Excessivo",
+      "index": 50
+    },
+    "8453": {
+      "name": "Revitalizar",
+      "index": 51
+    },
+    "8463": {
+      "name": "Fonte da Vida",
+      "index": 45
+    },
+    "8465": {
+      "name": "Guardião",
+      "index": 43
+    },
+    "8473": {
+      "name": "Osso Revestido",
+      "index": 49
+    },
+    "8992": {
+      "name": "Toque Ígneo",
+      "index": 57
+    },
+    "9101": {
+      "name": "Absorção Vital",
+      "index": 31
+    },
+    "9103": {
+      "name": "Lenda: Linhagem",
+      "index": 36
+    },
+    "9104": {
+      "name": "Lenda: Espontaneidade",
+      "index": 34
+    },
+    "9105": {
+      "name": "Lenda: Aceleração",
+      "index": 35
+    },
+    "9111": {
+      "name": "Triunfo",
+      "index": 32
+    },
+    "9923": {
+      "name": "Chuva de Lâminas",
+      "index": 3
+    }
+  },
+  "styles": [
+    {
+      "id": 8100,
+      "name": "Dominação",
+      "rows": [
+        [
+          8112,
+          8128,
+          9923
+        ],
+        [
+          8126,
+          8139,
+          8143
+        ],
+        [
+          8137,
+          8140,
+          8141
+        ],
+        [
+          8135,
+          8105,
+          8106
+        ],
+        [
+          5008,
+          5005,
+          5007
+        ],
+        [
+          5008,
+          5010,
+          5001
+        ],
+        [
+          5011,
+          5013,
+          5001
+        ]
+      ]
+    },
+    {
+      "id": 8300,
+      "name": "Inspiração",
+      "rows": [
+        [
+          8351,
+          8360,
+          8369
+        ],
+        [
+          8306,
+          8304,
+          8321
+        ],
+        [
+          8313,
+          8352,
+          8345
+        ],
+        [
+          8347,
+          8410,
+          8316
+        ],
+        [
+          5008,
+          5005,
+          5007
+        ],
+        [
+          5008,
+          5010,
+          5001
+        ],
+        [
+          5011,
+          5013,
+          5001
+        ]
+      ]
+    },
+    {
+      "id": 8000,
+      "name": "Precisão",
+      "rows": [
+        [
+          8005,
+          8008,
+          8021,
+          8010
+        ],
+        [
+          9101,
+          9111,
+          8009
+        ],
+        [
+          9104,
+          9105,
+          9103
+        ],
+        [
+          8014,
+          8017,
+          8299
+        ],
+        [
+          5008,
+          5005,
+          5007
+        ],
+        [
+          5008,
+          5010,
+          5001
+        ],
+        [
+          5011,
+          5013,
+          5001
+        ]
+      ]
+    },
+    {
+      "id": 8400,
+      "name": "Determinação",
+      "rows": [
+        [
+          8437,
+          8439,
+          8465
+        ],
+        [
+          8446,
+          8463,
+          8401
+        ],
+        [
+          8429,
+          8444,
+          8473
+        ],
+        [
+          8451,
+          8453,
+          8242
+        ],
+        [
+          5008,
+          5005,
+          5007
+        ],
+        [
+          5008,
+          5010,
+          5001
+        ],
+        [
+          5011,
+          5013,
+          5001
+        ]
+      ]
+    },
+    {
+      "id": 8200,
+      "name": "Feitiçaria",
+      "rows": [
+        [
+          8214,
+          8229,
+          8230,
+          8992
+        ],
+        [
+          8224,
+          8226,
+          8275
+        ],
+        [
+          8210,
+          8234,
+          8233
+        ],
+        [
+          8237,
+          8232,
+          8236
+        ],
+        [
+          5008,
+          5005,
+          5007
+        ],
+        [
+          5008,
+          5010,
+          5001
+        ],
+        [
+          5011,
+          5013,
+          5001
+        ]
+      ]
+    }
+  ]
+}

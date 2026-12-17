@@ -5,7 +5,7 @@ import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 
 // Use the official extracted Windows x64 Node distribution (node.exe + LICENSE).
 const runtime = process.env.MIMIC_NODE_DIR || dirname(process.execPath)
-const output = 'portable/Mimic'
+const output = process.env.MIMIC_PACKAGE_DIR || 'portable/Mimic'
 await mkdir(output + '/runtime', {recursive:true})
 await mkdir(output + '/local/server', {recursive:true})
 await copyFile(join(runtime, 'node.exe'), output + '/runtime/node.exe')
@@ -23,12 +23,14 @@ const crlf = text => text.replace(/\r?\n/g, '\r\n')
 await writeFile(output + '/Iniciar-Mimic.cmd', crlf(await readFile('Iniciar-Mimic.cmd', 'utf8')))
 await writeFile(output + '/Demonstracao.cmd', crlf('@echo off\ncall "%~dp0Iniciar-Mimic.cmd" --demo\n'))
 await writeFile(output + '/Licencas.txt', notices)
-await writeFile(output + '/Leia-me.txt', crlf(`Mimic para Windows x64 · versão de teste
+await writeFile(output + '/Leia-me.txt', crlf(`Mimic 3.0.0 para Windows x64 · versão para teste em rede local
 
 Extraia a pasta inteira antes de abrir Iniciar-Mimic.cmd.
 Mantenha o terminal aberto e o League conectado. No celular, use o Wi-Fi da mesma rede e leia o QR.
 Se o navegador não abrir, use no PC o endereço exibido no terminal.
 Para experimentar sem o League, feche o servidor e abra Demonstracao.cmd.
+Para visualizar os ícones, busque e aceite uma partida simulada.
+Os retratos, as árvores de runas e os feitiços já estão no pacote.
 
 Use só em rede privada confiável. A página inicial é entregue por HTTP.
 Não compartilhe o QR nem o link. Desconecte o celular no painel ou encerre com Ctrl+C.
@@ -38,6 +40,6 @@ Instalações personalizadas podem exigir MIMIC_LOCKFILE apontando para o lockfi
 Para escolher o adaptador, defina MIMIC_HOST com o IPv4 privado do PC antes de iniciar.
 O pacote inclui Node.js para Windows x64. Não requer instalar o Node nem executar como administrador.
 
-Documentação e limites de compatibilidade em https://github.com/Personed/Mimic/tree/feat/local-qr-mobile
+Documentação e limites de compatibilidade em https://github.com/Personed/Mimic/tree/v3.0.0
 `))
 console.log(output)

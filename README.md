@@ -6,6 +6,8 @@ Controle o lobby do League of Legends pelo navegador do celular. O computador ho
 
 ## Usar no Windows
 
+O pacote **Mimic-v3.0.0-Windows-x64.zip** inclui o servidor e o Node.js. A prévia **Mimic-v3.0.0-previa.html** é uma demonstração offline. O QR que conecta o celular é gerado pelo servidor no PC.
+
 1. No pacote portátil para Windows x64, extraia a pasta inteira e abra **Iniciar-Mimic.cmd**. Se estiver usando o código-fonte, instale o [Node.js](https://nodejs.org/) 22.14 ou superior e abra o mesmo arquivo. A primeira execução a partir do código-fonte baixa as dependências.
 2. Abra o League e entre na sua conta. Mantenha o terminal do Mimic aberto.
 3. O painel abre no navegador do PC. Se precisar, acesse [127.0.0.1:3789](http://127.0.0.1:3789) no computador.
@@ -13,6 +15,14 @@ Controle o lobby do League of Legends pelo navegador do celular. O computador ho
 5. Use **Desconectar** no painel para revogar a sessão. Para desligar o servidor, pressione **Ctrl+C** no terminal.
 
 Para testar sem o League, abra **Demonstracao.cmd** no pacote portátil ou execute `npm run demo` no código-fonte. A fila e os jogadores são simulados. A demonstração usa a mesma conexão local do modo normal.
+
+## Campeões, runas e feitiços
+
+A seleção usa os IDs do League para mostrar os retratos na grade, equipes, banimentos e banco do ARAM. Toque em um feitiço para trocá-lo. Em **Runas**, o lápis abre o editor com as cinco árvores, runas e fragmentos de atributos. A página salva atualiza o ícone da runa principal.
+
+Os três arquivos WebP de [local/icons](local/icons) incluem 173 campeões, 34 feitiços e variantes e 74 ícones de árvores, runas e atributos do [Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon) 16.24.1. As opções disponíveis dependem da fila e da conta. O cliente local ainda pode fornecer retratos novos. Um ID desconhecido mantém o nome disponível.
+
+Para ver os ícones sem conta na demonstração, selecione **Buscar partida** e depois **Aceitar partida**. Na prévia HTML, comece por **Simular leitura**.
 
 ## Rede e privacidade
 
@@ -53,6 +63,7 @@ npm start
 | Comando | Resultado |
 | --- | --- |
 | `npm run demo` | Abre o servidor com dados simulados. |
+| `npm run icons -- 16.24.1` | Regenera catálogo e imagens a partir da Riot. Só é necessário ao atualizar os recursos. Revise os IDs e as contagens nos testes ao trocar de patch. |
 | `npm run build` | Gera a interface em `local/dist`. |
 | `node local/server/main.mjs --no-open` | Inicia o servidor já compilado sem abrir o navegador. Aceita também `--demo`. |
 | `npm test` | Testa pareamento, regras e adaptador do cliente. O teste de TLS requer OpenSSL. |
@@ -61,8 +72,10 @@ npm start
 | `npm run preview:offline` | Cria `portable/Mimic-previa.html` para explorar a interface sem servidor. Seu QR é ilustrativo. |
 | `npm run pack:win` | Gera `portable/Mimic`. Aponte `MIMIC_NODE_DIR` para uma distribuição oficial Windows x64 do Node extraída, com `node.exe` e `LICENSE`. |
 
+Para montar a distribuição no Linux, execute `bash local/release.sh` depois de instalar as dependências e o Chromium. O script testa o projeto, valida o SHA-256 do Node para Windows e gera o ZIP, o HTML e as somas de verificação em `portable`. É possível indicar um ZIP oficial já baixado em `MIMIC_NODE_ZIP`.
+
 ## Créditos
 
 Fork de [molenzwiebel/Mimic](https://github.com/molenzwiebel/Mimic), distribuído sob a [licença MIT](LICENSE). A versão original foi marcada como descontinuada pelo autor.
 
-Mimic não tem o endosso da Riot Games e não representa a opinião dela nem das pessoas envolvidas na criação ou gestão de seus produtos. Riot Games e suas propriedades são marcas comerciais ou marcas registradas da Riot Games, Inc.
+Os ícones do jogo pertencem à Riot Games e ficam fora da licença MIT do código. Mimic não tem o endosso da Riot Games e não representa a opinião dela nem das pessoas envolvidas na criação ou gestão de seus produtos. Riot Games e suas propriedades são marcas comerciais ou marcas registradas da Riot Games, Inc.

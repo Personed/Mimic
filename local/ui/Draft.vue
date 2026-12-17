@@ -4,6 +4,8 @@ import { Check, Search, Dices, Gem, Shirt, Layers, RefreshCw, Zap, ChevronRight 
 import { roles, roleImage } from './format'
 import Sheet from './Sheet.vue'
 import Runes from './Runes.vue'
+import GameIcon from './GameIcon.vue'
+import catalog from '../icons/catalog.json' with { type:'json' }
 import { portraits } from './portraits'
 
 const { icons, observe } = portraits('champion')
@@ -13,8 +15,12 @@ const player = computed(() => draft.value?.allies.find(p => p.me))
 const turn = computed(() => draft.value?.action)
 const sheet = ref(''), query = ref(''), champions = ref([]), loadout = ref({}), failed = ref(false)
 const loading = ref(false), spellIndex = ref(0)
-const champName = id => champions.value.find(c => c.id === id)?.name || (id ? '#' + id : 'A definir')
-const spellName = id => loadout.value.spells?.find(s => s.id === id)?.name || 'Feitiço'
+const champName = id => champions.value.find(c => c.id === id)?.name || catalog.champion[id]?.name || (id ? '#' + id : 'A definir')
+const spellName = id => loadout.value.spells?.find(s => s.id === id)?.name || catalog.spell[id]?.name || 'Feitiço'
+const keystone = computed(() => {
+  const page = loadout.value.pages?.find(p => p.active)
+  return page?.selectedPerkIds?.[0] || page?.primaryStyleId
+})
 const available = computed(() => champions.value.filter(c => c.available && !draft.value?.bans.includes(c.id)
   && c.name.toLowerCase().includes(query.value.toLowerCase().trim())).sort((a,b) => a.name.localeCompare(b.name)))
 const heading = computed(() => {
@@ -49,7 +55,10 @@ function show(title) {
   sheet.value = title
   if (title !== 'Banco de campeões') equipment()
 }
-function close() { sheet.value = '' }
+function close() {
+  if (sheet.value === 'Runas') equipment()
+  sheet.value = ''
+}
 function selectSpell(id) {
   const spells = [...player.value.spells], i = spellIndex.value
   if (spells[1-i] === id) spells[1-i] = spells[i]
@@ -73,25 +82,38 @@ watch(() => turn.value?.id, () => {
       <div class="lineup">
         <div v-for="(side, idx) in [draft.allies, draft.rivals]" :key="idx">
           <h3>{{ idx ? 'Adversários' : 'Sua equipe' }}</h3>
-          <span v-for="(p,i) in side" :key="i" :class="{ mine:p.me }">
-            <img :src="roleImage(p.role)" :alt="roles[p.role] || ''">{{ champName(p.champion) }}{{ p.me ? ' · eu' : '' }}
+          <span v-for="(p,i) in side" :key="i" class="line-player" :class="{ mine:p.me }">
+            <img class="role-slot" :src="roleImage(p.role)" :alt="roles[p.role] || ''">
+            <GameIcon kind="champion" :id="p.champion"/>
+            <span>{{ champName(p.champion) }}{{ p.me ? ' · eu' : '' }}</span>
           </span>
         </div>
       </div>
-      <p v-if="draft.bans.length" class="bans">Banidos · {{ draft.bans.map(champName).join(', ') }}</p>
+      <div v-if="draft.bans.length" class="bans">
+        Banidos
+        <span v-for="(id,i) in draft.bans" :key="i" class="ban" :title="champName(id)">
+          <GameIcon kind="champion" :id="id"><span>{{ champName(id) }}</span></GameIcon>
+          <span v-if="catalog.champion[id]" class="visually-hidden">{{ champName(id) }}</span>
+        </span>
+      </div>
       <template v-if="turn">
         <label class="search"><Search/><input v-model="query" aria-label="Buscar campeão" placeholder="Buscar campeão"></label>
         <div class="champions">
           <button v-for="c in available" :key="c.id" class="secondary" :class="{selected:c.id===turn.selected}" :disabled="busy"
             @click="run('hover', { turn:turn.id, id:c.id })">
-            <span v-if="!demo && icons[c.id] !== null" :ref="el => observe(el,c.id)" class="portrait"><img v-if="icons[c.id]" :src="icons[c.id]" alt=""></span>{{ c.name }}
+            <GameIcon kind="champion" :id="c.id">
+              <span v-if="!demo && icons[c.id] !== null" :ref="el => observe(el,c.id)" class="portrait">
+                <img v-if="icons[c.id]" :src="icons[c.id]" alt="">
+              </span>
+            </GameIcon>
+            {{ c.name }}
           </button>
         </div>
         <button v-if="failed || !available.length" class="plain" @click="loadChampions"><RefreshCw/>{{ query ? 'Nenhum resultado' : 'Atualizar campeões' }}</button>
       </template>
       <div class="loadout">
-        <button v-for="(spell, i) in player.spells" :key="i" class="secondary" @click="spellIndex=i; show('Feitiços')"><Zap/>{{ spellName(spell) }}</button>
-        <button class="secondary" @click="show('Runas')"><Gem/>Runas</button>
+        <button v-for="(spell, i) in player.spells" :key="i" class="secondary" @click="spellIndex=i; show('Feitiços')"><GameIcon kind="spell" :id="spell"><Zap/></GameIcon>{{ spellName(spell) }}</button>
+        <button class="secondary" @click="show('Runas')"><GameIcon kind="rune" :id="keystone"><Gem/></GameIcon>Runas</button>
         <button class="secondary" :disabled="!player.champion" @click="show('Skins')"><Shirt/>Skins</button>
         <button v-if="draft.bench.length" class="secondary" @click="show('Banco de campeões')"><Layers/>Banco</button>
         <button v-if="draft.rerolls" class="secondary" :disabled="busy" @click="run('reroll')"><Dices/>Trocar ({{ draft.rerolls }})</button>
@@ -105,8 +127,12 @@ watch(() => turn.value?.id, () => {
         <p v-if="loading">Carregando…</p>
         <template v-else-if="sheet === 'Feitiços'">
           <p v-if="!loadout.spells?.length">Sem feitiços disponíveis nesta fila.</p>
-          <button v-for="s in loadout.spells" :key="s.id" class="secondary" :class="{selected:player.spells[spellIndex]===s.id}"
-            :disabled="busy" @click="selectSpell(s.id)">{{ s.name }}</button>
+          <div class="spell-grid">
+            <button v-for="s in loadout.spells" :key="s.id" class="secondary" :class="{selected:player.spells[spellIndex]===s.id}"
+              :aria-pressed="player.spells[spellIndex]===s.id" :disabled="busy" @click="selectSpell(s.id)">
+              <GameIcon kind="spell" :id="s.id"><Zap/></GameIcon>{{ s.name }}
+            </button>
+          </div>
         </template>
         <template v-else-if="sheet === 'Skins'">
           <p v-if="!loadout.skins?.length">Sem skins disponíveis. Confirme o campeão primeiro.</p>
@@ -114,7 +140,7 @@ watch(() => turn.value?.id, () => {
             :disabled="busy" @click="run('skin',{id:s.id}, close)">{{ s.name }}</button>
         </template>
         <template v-else-if="sheet === 'Banco de campeões'">
-          <button v-for="id in draft.bench" :key="id" class="secondary spread" :disabled="busy" @click="run('swap',{id},close)">{{ champName(id) }}<ChevronRight/></button>
+          <button v-for="id in draft.bench" :key="id" class="secondary spread" :disabled="busy" @click="run('swap',{id},close)"><span class="row"><GameIcon kind="champion" :id="id"/>{{ champName(id) }}</span><ChevronRight/></button>
         </template>
         <Runes v-else :pages="loadout.pages || []" @close="close"/>
       </Sheet></Transition>

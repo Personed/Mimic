@@ -14,7 +14,8 @@
     "test": "node --test local/tests/*.test.mjs",
     "test:e2e": "npm run build && node local/tests/browser.mjs",
     "pack:win": "npm run build && node local/portable.mjs",
-    "preview:offline": "node local/preview.mjs"
+    "preview:offline": "node local/preview.mjs",
+    "icons": "node local/icons/sync.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
@@ -31,6 +32,7 @@
     "jsqr": "1.4.0",
     "playwright-core": "1.66.0",
     "pngjs": "7.0.0",
+    "sharp": "0.35.6",
     "vite": "7.3.8"
   }
 }

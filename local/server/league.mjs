@@ -146,7 +146,7 @@ export class League {
     if (draft && action === 'runes') {
       const [styles, perks] = await Promise.all([request(perksPath + '/styles'), request(perksPath + '/perks')])
       return {
-        styles: list(styles).map(s => ({ ...named(s), rows: s.slots.map(slot => slot.perks) })),
+        styles: list(styles).map(s => ({ ...named(s), rows: list(s.slots).map(slot => list(slot.perks).map(p => p?.id ?? p)) })),
         perks: Object.fromEntries(list(perks).map(p => [p.id, p.name]))
       }
     }
