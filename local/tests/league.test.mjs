@@ -1,6 +1,6 @@
 import test from 'node:test'
 import { strict as assert } from 'node:assert'
-import { parseLock } from '../server/client.mjs'
+import { parseLock, windowsInstalls } from '../server/client.mjs'
 import { draftModel, lobbyModel, command, lobbyPath, draftPath, readyPath } from '../server/model.mjs'
 import { League } from '../server/league.mjs'
 import { Demo } from '../server/demo.mjs'
@@ -142,4 +142,58 @@ test('portraits are restricted to the roster and current champion grid', async (
   assert.deepEqual(paths.filter(p => p.includes('icons')), [
     '/lol-game-data/assets/v1/profile-icons/11.jpg','/lol-game-data/assets/v1/champion-icons/7.png'
   ])
+})
+
+test('Windows installations accept BOM, secondary disks and drive-root installs, excluding network locations', () => {
+  const config = JSON.stringify({associated_client:{
+    'D:/League of Legends/':'', 'E:\\Jogos\\Riot Games\\League of Legends':'',
+    '//server/share/League of Legends':'', 'C:/Games/League of Legends PBE':'',
+    'E:/Jogos/Riot Games/League of Legends/':'', 'relative/League of Legends':''
+  }})
+  assert.deepEqual(windowsInstalls('\uFEFF'+config),[
+    'D:\\League of Legends\\lockfile','E:\\Jogos\\Riot Games\\League of Legends\\lockfile'
+  ])
+})
+
+test('ready check tolerates missing secondary APIs and accepts at most one answer before transition', async t => {
+  let phase = 'ReadyCheck'
+  const posts = []
+  const api = new League(async () => ({port:3456,auth:'sample'}), () => ({
+    observe() {}, close() {}, async request(path,method) {
+      if (method === 'POST') return posts.push(path)
+      if (path.endsWith('current-summoner')) return {summonerId:19}
+      if (path.endsWith('gameflow-phase')) return phase
+      if (path.endsWith('/search')) return {readyCheck:{state:phase === 'ReadyCheck' ? 'InProgress' : 'Invalid',timer:3}}
+      if (path === readyPath) return {state:'Invalid'}
+      if (phase === 'Lobby' && path === lobbyPath) return lobby
+      throw Error('Optional endpoint unavailable')
+    }
+  }))
+  api.publish = () => {}
+  t.after(() => api.stop())
+  await api.refresh()
+  assert.equal(api.snapshot().ready.timer,3)
+  await api.run('accept',{})
+  await assert.rejects(api.run('decline',{}))
+  await api.refresh()
+  await assert.rejects(api.run('accept',{}))
+  phase = 'Lobby'
+  await api.refresh()
+  assert.equal(api.snapshot().lobby.queueId,420)
+  phase = 'ReadyCheck'
+  await api.refresh()
+  await api.run('decline',{})
+  assert.deepEqual(posts,[readyPath+'/accept',readyPath+'/decline'])
+})
+
+test('revocation during a name lookup cancels the follow-up invite', async () => {
+  let active = true
+  const api = new League()
+  api.state = {status:'online',lobby:lobbyModel(lobby)}
+  api.api = {async request(path) {
+    if (!path.startsWith('/lol-summoner/')) assert.fail('unexpected send')
+    active = false
+    return {summonerId:123}
+  }}
+  await assert.rejects(api.run('inviteName',{name:'Aster'},()=>active),/Sessão encerrada/)
 })

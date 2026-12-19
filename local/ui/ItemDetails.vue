@@ -1,5 +1,5 @@
 <script setup>
-import { computed, inject, onMounted, ref } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import { ArrowRight, BadgeCheck, CircleAlert, LoaderCircle, Minus, PackageOpen, Plus, ShoppingBag, Sparkles, Check, CheckCircle2 } from '@lucide/vue'
 import Sheet from './Sheet.vue'
 import CollectionIcon from './CollectionIcon.vue'
@@ -30,19 +30,32 @@ const name = computed(() => info.value.name || props.item.name)
 const description = computed(() => (info.value.description || props.item.description || '').replace(/<[^>]+>/g, ' ').trim())
 const total = computed(() => props.item.count?.toLocaleString('pt-BR'))
 const actions = computed(() => props.store || props.item.openable)
-onMounted(async () => {
+const locked = computed(() => !demo.value && !state.value.spending && actions.value)
+let revision = 0
+watch(locked, async blocked => {
+  const version = ++revision
+  if (['sending','done'].includes(stage.value)) return
+  info.value = {}
+  count.value = 1
+  stage.value = blocked ? 'details' : 'loading'
+  if (blocked) return
   if (actions.value) {
     try {
-      info.value = await request(props.store ? 'inspectItem' : 'inspectLoot', {key:props.item.key})
+      const data = await request(props.store ? 'inspectItem' : 'inspectLoot', {key:props.item.key})
+      if (version !== revision) return
+      info.value = data
       const options = info.value.options || []
       currency.value = (options.find(o => o.currency === 'IP') || options[0])?.currency
-    } catch { info.value = { reason:'Não foi possível consultar os requisitos. Feche e atualize a lista.' } }
+    } catch {
+      if (version !== revision) return
+      info.value = { reason:'Não foi possível consultar os requisitos. Feche e atualize a lista.' }
+    }
   }
   stage.value = 'details'
-})
+}, { immediate:true })
 
 async function submit() {
-  if (!info.value.token || (props.store ? stage.value !== 'review' || !enough.value :
+  if (locked.value || !info.value.token || (props.store ? stage.value !== 'review' || !enough.value :
     stage.value !== 'details' || !info.value.max || count.value > info.value.max)) return
   stage.value = 'sending'
   const token = info.value.token
@@ -88,6 +101,7 @@ async function submit() {
     <template v-else>
       <p v-if="description && description !== item.detail && stage !== 'review'" class="description">{{ description }}</p>
       <p v-if="reason" class="warning" role="alert"><CircleAlert/>{{ reason }}</p>
+      <p v-else-if="locked" class="warning" role="status"><CircleAlert/>Para gastar EA, RP ou espólios, selecione “Liberar gastos” no painel do PC.</p>
       <template v-else-if="store">
         <template v-if="stage === 'details'">
           <h3>Moeda da compra</h3>

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, inject, onMounted, provide, ref, shallowRef, watch } from 'vue'
-import { RefreshCw, Search, PackageOpen, LoaderCircle, BadgePercent, CircleCheck, ArrowDownAZ, ChevronDown } from '@lucide/vue'
+import { RefreshCw, Search, PackageOpen, LoaderCircle, BadgePercent, CircleCheck, ArrowDownAZ, ChevronDown, LockKeyhole } from '@lucide/vue'
 import { sections } from '../server/store.mjs'
 import { portraits } from './portraits'
 import CollectionIcon from './CollectionIcon.vue'
@@ -8,7 +8,7 @@ import ItemDetails from './ItemDetails.vue'
 import Price from './Price.vue'
 
 const props = defineProps({ store:Boolean })
-const { request, busy } = inject('mimic')
+const { request, busy, demo, state } = inject('mimic')
 provide('collectionArt', portraits('collection'))
 const items = shallowRef([]), balances = ref({}), selected = ref(null)
 const section = ref('CHAMPION'), group = ref('Tudo'), query = ref(''), order = ref('default')
@@ -70,6 +70,7 @@ onMounted(load)
       </div>
       <button class="icon" aria-label="Atualizar" :disabled="loading || busy" @click="load"><RefreshCw :class="{spin:loading}"/></button>
     </div>
+    <p v-if="!demo && !state.spending" class="readonly"><LockKeyhole/>Só consulta · libere gastos no PC</p>
     <div class="filters" aria-label="Categorias">
       <button v-for="(label,key) in categories" :key="key"
         :aria-pressed="(store ? section : group) === key" :disabled="loading || busy" @click="changeSection(key,$event)">{{ label }}</button>
@@ -136,6 +137,8 @@ onMounted(load)
   </section>
 </template>
 <style scoped>
+.readonly { display:flex; align-items:center; gap:7px; font-size:.81rem; color:var(--violet) }
+.readonly svg { width:16px }
 .collection { gap:12px }
 .heading { gap:8px }
 .heading h1 { font-size:1.66rem }

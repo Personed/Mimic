@@ -1,16 +1,26 @@
+import { resource } from './resources.mjs'
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, win32 } from 'node:path'
 import https from 'node:https'
 import WebSocket from 'ws'
 
 // Riot's public CA, https://static.developer.riotgames.com/docs/lol/riotgames.pem
-const ca = await readFile(new URL('./riotgames.pem', import.meta.url))
+const ca = await resource('./riotgames.pem')
 
 export function parseLock(text) {
   const match = /^LeagueClient:\d+:(\d{1,5}):([^:\s]{1,256}):https$/.exec(text.trim())
   if (!match || +match[1] < 1024 || +match[1] > 65535) return null
   return { port: Number(match[1]), auth: 'riot:' + match[2] }
+}
+
+// Match both drive-root and nested installations. Do not follow UNC paths
+// from the shared launcher configuration or directories belonging to PBE.
+export function windowsInstalls(text) {
+  const config = JSON.parse(text.replace(/^\uFEFF/, ''))
+  const directories = Object.keys(config.associated_client || {})
+  return [...new Set(directories.filter(dir => /^[a-z]:[\\/](?:[^<>:"|?*]+[\\/])?League of Legends[\\/]?$/i.test(dir))
+    .map(dir => win32.join(dir, 'lockfile')))]
 }
 
 export async function locate() {
@@ -19,10 +29,7 @@ export async function locate() {
   else if (process.platform === 'win32') {
     const root = process.env.PROGRAMDATA || 'C:\\ProgramData'
     try {
-      const config = JSON.parse(await readFile(join(root, 'Riot Games/RiotClientInstalls.json'), 'utf8'))
-      for (const dir of Object.keys(config.associated_client || {})) {
-        if (/^[a-z]:[\\/].*[\\/]League of Legends[\\/]?$/i.test(dir)) files.push(join(dir, 'lockfile'))
-      }
+      files.push(...windowsInstalls(await readFile(join(root, 'Riot Games/RiotClientInstalls.json'), 'utf8')))
     } catch { /* non-standard installation */ }
     files.push('C:\\Riot Games\\League of Legends\\lockfile')
   } else if (process.platform === 'darwin') {

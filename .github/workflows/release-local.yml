@@ -1,0 +1,107 @@
+name: Mimic Windows
+on:
+  push:
+    branches: [release/v3.1.0]
+  pull_request:
+    branches: [master, feat/local-qr-mobile]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mimic-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      hash: ${{ steps.digest.outputs.hash }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.15.1'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - name: Test local bridge and browser flows, then build the Windows executable
+        run: |
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          test -x "$CHROMIUM_PATH"
+          bash local/release.sh
+      - id: digest
+        run: echo "hash=$(sha256sum portable/Mimic.exe | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mimic-windows
+          path: portable/Mimic.exe
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 5
+
+  windows:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: mimic-windows
+          path: portable
+      - run: npm ci --no-audit --no-fund --ignore-scripts --omit=optional
+      - name: Start Mimic.exe alone in an empty directory and play through the demo
+        shell: pwsh
+        env:
+          EXPECTED: ${{ needs.package.outputs.hash }}
+        run: |
+          $exe = Get-Item .\portable\Mimic.exe
+          if ((Get-FileHash $exe.FullName).Hash -ne $env:EXPECTED) { throw 'Wrong executable' }
+          if ($exe.VersionInfo.ProductName -ne 'Mimic' -or $exe.VersionInfo.ProductVersion -ne '3.1.0') { throw 'Incorrect metadata' }
+          $env:CHROMIUM_PATH = @(
+            "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+            "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$env:CHROMIUM_PATH) { throw 'No Chromium browser found' }
+          node local/tests/executable.mjs
+
+  publish:
+    if: github.repository == 'Personed/Mimic' && github.event_name == 'push' && github.ref == 'refs/heads/release/v3.1.0'
+    needs: [package, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: docs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: mimic-windows
+          path: portable
+      - name: Publish only the file tested on Windows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ needs.package.outputs.hash }}
+        run: |
+          set -euo pipefail
+          echo "$EXPECTED  portable/Mimic.exe" | sha256sum -c -
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq '.object.sha')" = "$GITHUB_SHA"
+          cp docs/release-v3.1.0.md "$RUNNER_TEMP/notes.md"
+          printf '\nSHA-256 de Mimic.exe\n\n`%s`\n' "$EXPECTED" >> "$RUNNER_TEMP/notes.md"
+          gh release create v3.1.0 portable/Mimic.exe --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --latest --title "Mimic 3.1.0 · Windows x64" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v3.1.0" | jq -e --arg hash "sha256:$EXPECTED" \
+            '(.draft == false) and (.assets | length == 1) and (.assets[0].name == "Mimic.exe") and (.assets[0].digest == $hash)'

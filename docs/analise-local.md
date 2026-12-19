@@ -2,6 +2,8 @@
 
 **16 de dezembro de 2026** · Base [Personed/Mimic em a6f7500](https://github.com/Personed/Mimic/tree/a6f7500470cf7e7e33b9d8068528a1a2b9541a87)
 
+> Este documento registra a análise histórica da versão 3.0. O [guia da versão atual](../README.md) descreve o executável único, as permissões de gastos, os favoritos locais e as verificações em Windows.
+
 ## Conclusão
 
 A versão original já gerava um QR. A leitura dele dependia de uma página externa, de um código cadastrado e de um túnel. A alteração decisiva foi hospedar a interface e a sessão no próprio computador. Assim, o celular entra direto pelo endereço privado do PC, sem digitar código, instalar aplicativo ou encaminhar portas no roteador.

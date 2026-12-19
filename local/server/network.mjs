@@ -21,9 +21,10 @@ export function network(explicit) {
     if (!privateIP(explicit)) throw Error('MIMIC_HOST deve ser um IPv4 privado do computador.')
     return explicit
   }
-  try {
-    return candidates(networkInterfaces())[0]?.address
-  } catch {
-    return undefined
-  }
+  return adapters()[0]?.address
+}
+
+export function adapters() {
+  try { return candidates(networkInterfaces()) }
+  catch { return [] }
 }

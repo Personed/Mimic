@@ -73,7 +73,7 @@ export function useSession() {
       reconnect = setTimeout(connect, Math.min(1000 * 2 ** tries++, 10000))
     }
   }
-  function request(action, args = {}) {
+  function request(action, args = {}, deadline = 9000) {
     return new Promise((resolve, reject) => {
       if (status.value !== 'online' || socket.readyState !== WebSocket.OPEN) return reject(Error('Sem conexão'))
       const id = serial++
@@ -81,12 +81,29 @@ export function useSession() {
       const timeout = setTimeout(() => {
         pending.delete(id)
         reject(Error('Sem resposta. Verifique o cliente no PC.'))
-      }, 9000)
+      }, deadline)
       pending.set(id, {
         resolve(value) { clearTimeout(timeout); resolve(value) },
         reject(error) { clearTimeout(timeout); reject(error) }
       })
     })
+  }
+  // After sleep, the browser can still report OPEN for a dead connection.
+  // Ask for a fresh snapshot only. Never retry a player command.
+  let syncing = false
+  async function resume() {
+    if (document.hidden || stopped || syncing) return
+    if (status.value !== 'online' || socket?.readyState !== WebSocket.OPEN) return connect()
+    const current = socket
+    syncing = true
+    try { await request('sync', {}, 3500) }
+    catch {
+      if (!stopped && socket === current && current.readyState === WebSocket.OPEN) {
+        status.value = 'retry'
+        current.close()
+        connect()
+      }
+    } finally { syncing = false }
   }
   function unlink() {
     if (socket?.readyState === WebSocket.OPEN && socket.encode) {
@@ -101,12 +118,14 @@ export function useSession() {
       try { key = sessionStorage.getItem(cache) } catch { /* no saved session */ }
     }
     connect()
-    window.addEventListener('online', connect)
+    window.addEventListener('online', resume)
+    document.addEventListener('visibilitychange', resume)
     window.addEventListener('pageshow', connect)
   })
   onUnmounted(() => {
     stop()
-    window.removeEventListener('online', connect)
+    window.removeEventListener('online', resume)
+    document.removeEventListener('visibilitychange', resume)
     window.removeEventListener('pageshow', connect)
   })
   return { status, state, demo, connect, request, unlink }

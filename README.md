@@ -1,94 +1,75 @@
-# Mimic local
+# Mimic
 
-Controle o lobby, abra espólios e compre itens do League of Legends pelo navegador do celular. O computador hospeda a interface, mostra um QR code e mantém a conexão com o cliente do League. O celular precisa estar na mesma rede privada.
+Controle o pré-jogo do League of Legends pelo navegador do celular. O PC hospeda o painel, o QR code e a conexão com o League.
 
-**Prévia 3.1.0-beta.1.** O pareamento e os fluxos de demonstração foram exercitados em Chromium. A integração com uma instalação real do League ainda precisa ser validada. Consulte a [análise técnica e os limites desta versão](docs/analise-local.md).
+**[Baixar Mimic.exe para Windows x64](https://github.com/Personed/Mimic/releases/download/v3.1.0/Mimic.exe)** · [Notas da versão 3.1.0](https://github.com/Personed/Mimic/releases/tag/v3.1.0)
 
-## Usar no Windows
+O executável já inclui o servidor, a interface em português, o Node.js, as fontes, os ícones e o som. Não requer instalação, extração de arquivos ou privilégios de administrador. O binário é distribuído sem assinatura digital. Confira a soma SHA-256 nas notas da versão.
 
-O pacote **Mimic-v3.1.0-beta.1-Windows-x64.zip** inclui o servidor e o Node.js. A prévia **Mimic-v3.1.0-beta.1-previa.html** é uma demonstração offline. O QR que conecta o celular é gerado pelo servidor no PC.
+## Comece em três passos
 
-1. No pacote portátil para Windows x64, extraia a pasta inteira e abra **Iniciar-Mimic.cmd**. Se estiver usando o código-fonte, instale o [Node.js](https://nodejs.org/) 22.14 ou superior e abra o mesmo arquivo. A primeira execução a partir do código-fonte baixa as dependências.
-2. Abra o League e entre na sua conta. Mantenha o terminal do Mimic aberto.
-3. O painel abre no navegador do PC. Se precisar, acesse [127.0.0.1:3789](http://127.0.0.1:3789) no computador.
-4. Leia o QR com a câmera do celular e abra o link. A confirmação de partida e a escolha do campeão continuam manuais.
-5. Use **Desconectar** no painel para revogar a sessão. Para desligar o servidor, pressione **Ctrl+C** no terminal.
+1. Abra o **League of Legends** no PC e entre na sua conta. Para experimentar com jogadores e saldo fictícios, você pode pular esta etapa.
+2. Abra **Mimic.exe** e mantenha a janela aberta. O painel aparece no navegador padrão. Para simular o pré-jogo, clique em **Testar sem o League** antes de parear.
+3. Conecte o celular ao Wi-Fi da mesma rede privada do PC e leia o QR com a câmera. O PC pode estar no cabo. Para ver a tela do celular em outra aba, escolha **Abrir neste PC**.
 
-Para testar sem o League, abra **Demonstracao.cmd** no pacote portátil ou execute `npm run demo` no código-fonte. A fila e os jogadores são simulados. A demonstração usa a mesma conexão local do modo normal.
+Se o firewall pedir acesso, permita apenas a rede privada. O QR vale por dois minutos e funciona uma vez. Trate o link e o código como uma senha. O primeiro aparelho que usar o convite ganha controle do pré-jogo.
 
-## Espólios e loja
+Para trocar de aparelho, rede ou modo, clique em **Desconectar**. Para desligar o servidor, use o botão de energia no painel e confirme **Encerrar o Mimic**. Fechar a aba do PC mantém o servidor ativo. Abrir o executável novamente reabre o painel da mesma versão.
 
-Depois de parear, use as abas **Jogar**, **Espólios** e **Loja**. Elas aparecem com ou sem lobby e dão lugar à fila, ao aceite e à seleção quando o jogo avança. Para testar com saldo fictício, abra a prévia e toque em **Simular leitura**.
+## O que dá para fazer
 
-- Em **Espólios**, pesquise pelo nome ou escolha a categoria. Toque em um baú, orbe ou cápsula para ver os materiais consumidos. A quantidade respeita o estoque, as chaves e as restrições da receita, até dez por abertura. Confira as recompensas e toque em **Concluir**. Fragmentos, materiais e essências também aparecem no inventário.
-- Em **Loja**, deslize as categorias para consultar campeões, skins, cromas, espólios, emotes, sentinelas e ícones. O filtro ao lado da busca permite ver promoções e ocultar itens adquiridos. Toque em uma oferta, escolha a moeda disponível e selecione **Revisar compra**. Confira a conta, o item e o saldo previsto antes da confirmação final.
-- A demonstração começa com quatro Baús Hextec e duas chaves. Abra dois, compre uma chave na categoria **Espólios** da loja e volte ao inventário para usá-la. **Recomeçar** restaura o saldo da prévia. Os valores e as recompensas são ilustrativos.
+- **Jogar** permite criar um lobby, ajustar posições, enviar e responder a convites, administrar o grupo e iniciar ou cancelar a busca. A confirmação de partida é manual. Ative o alerta sonoro nas configurações do celular e mantenha a aba aberta.
+- **Seleção de campeões** permite buscar por nome, indicar e confirmar o campeão do seu turno. Digite `kaisa` para encontrar Kai’Sa. Selecione um campeão e use o botão de estrela com “+” para adicioná-lo aos favoritos nesse navegador. A estrela ao lado da busca filtra os favoritos disponíveis. Há também feitiços, skins, páginas de runas e opções do ARAM conforme a fila.
+- **Espólios** mostra o inventário, os materiais necessários e as recompensas. A abertura respeita as restrições da receita, as chaves e o estoque, com até dez itens por operação.
+- **Loja** reúne campeões, skins, cromas, espólios, emotes, sentinelas e ícones. Filtre promoções e itens adquiridos, escolha a moeda e confira a conta, o preço e o saldo antes de confirmar.
 
-**No modo conectado, o aparelho pareado pode consumir itens e gastar Essência Azul (EA) e RP da conta.** Não compartilhe o QR. A validação vence em 60 segundos. Se a conexão cair ou o resultado ficar pendente, confira o cliente no PC antes de tentar outra vez. O Mimic atualiza a lista depois da operação. Use **Atualizar** para buscar alterações feitas no PC.
+As funções disponíveis variam com a conta e o patch do League. Ao começar a partida, volte ao computador. O Mimic não controla o personagem.
 
-A prévia oferece compras individuais com o saldo existente. Recarga de RP, presentes, pacotes, ofertas especiais com outras moedas, reembolso e criação de itens além da abertura continuam no PC. A disponibilidade depende das operações que o cliente expõe. Consulte os [detalhes de integração e testes](docs/espolios-loja.md).
+### Compras e abertura de espólios
 
-## Campeões, runas e feitiços
+**O aparelho começa com acesso de consulta à loja e aos espólios.** Para permitir operações reais, use **Liberar gastos** no PC com o League conectado e confirme o aparelho. Isso permite consumir itens e gastar Essência Azul (EA) e RP da conta. A permissão pode ser bloqueada no mesmo painel e termina ao perder a conexão ou recarregar a aba do celular.
 
-A seleção usa os IDs do League para mostrar os retratos na grade, equipes, banimentos e banco do ARAM. Toque em um feitiço para trocá-lo. Em **Runas**, o lápis abre o editor com as cinco árvores, runas e fragmentos de atributos. A página salva atualiza o ícone da runa principal.
+Cada confirmação é individual e vence em 60 segundos. Se houver queda ou demora depois do envio, confira o inventário e o saldo no League antes de tentar de novo. Desconectar não cancela uma operação que já chegou ao cliente. [Detalhes das validações](docs/espolios-loja.md).
 
-Os três arquivos WebP de [local/icons](local/icons) incluem 173 campeões, 34 feitiços e variantes e 74 ícones de árvores, runas e atributos do [Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon) 16.24.1. As opções disponíveis dependem da fila e da conta. O cliente local ainda pode fornecer retratos novos. Um ID desconhecido mantém o nome disponível.
+Na demonstração, abra dois Baús Hextec, compre uma chave com saldo fictício e volte aos espólios. Para reiniciar a simulação, desconecte o aparelho, volte ao League e abra a demonstração de novo.
 
-Para ver os ícones sem conta na demonstração, selecione **Buscar partida** e depois **Aceitar partida**. Na prévia HTML, comece por **Simular leitura**.
+## Rede, privacidade e diagnóstico
 
-## Rede e privacidade
+A página inicial usa HTTP e as mensagens da sessão são autenticadas e cifradas. Use apenas uma rede doméstica confiável e não encaminhe portas para a internet. A credencial local do League fica no PC. A sessão fica na aba e dura até oito horas. É revogada ao desconectar, encerrar o servidor ou detectar uma troca de conta. Somente os IDs dos campeões favoritos ficam salvos entre sessões no navegador.
 
-- O QR dá acesso ao lobby, à loja e aos espólios. É individual, de uso único e válido por dois minutos. Trate o link como uma senha. **Novo QR** invalida o convite anterior. O painel mostra quando há um aparelho pareado.
-- A interface chega ao celular por HTTP. Os dados da sessão usam mensagens autenticadas e cifradas. Use uma rede doméstica confiável, sem redirecionar portas para a internet. Se o firewall perguntar, permita acesso somente em redes privadas.
-- O celular guarda a chave de retomada na aba. A sessão dura no máximo oito horas. É encerrada ao desconectar, reiniciar o servidor ou detectar a troca de conta. Fechar apenas o painel do PC mantém o servidor ligado.
-- A ponte usa o arquivo `lockfile` e a API local do League. A senha do cliente fica no PC. O modo local dispensa o antigo serviço Rift, o Conduit, banco de dados e cadastro no Mimic. O League continua precisando de conexão com a Riot.
-
-## Configuração e diagnóstico
-
-| Sintoma | O que verificar |
+| Situação | Como resolver |
 | --- | --- |
-| O QR não abre no celular | Confira se o celular está no Wi-Fi da mesma rede do PC. O PC pode estar no cabo. Rede de convidados, isolamento de dispositivos, VPN e firewall podem bloquear a conexão. |
-| IP incorreto ou várias placas | Defina `MIMIC_HOST` com o IPv4 privado da placa conectada ao roteador e reinicie o Mimic. A seleção automática dá preferência ao Wi-Fi. |
-| Sem rede local | O painel oferece teste no próprio PC. Conecte o PC a uma rede com IPv4 privado e reinicie para obter um QR utilizável no celular. |
-| Porta ocupada | Feche outra instância ou defina `MIMIC_PORT`, por exemplo `3790`. O endereço efetivo aparece no terminal. |
-| Aguardando o League | Verifique o login e o local de instalação. Para outro disco ou instalação personalizada, defina `MIMIC_LOCKFILE` com o caminho completo do arquivo `lockfile`, sem copiar seu conteúdo. |
-| Cliente indisponível | O cliente pode estar iniciando ou ter mudado o contrato da API ou do certificado. Confira no PC. As ações não são reenviadas automaticamente. |
-| Celular em pausa | Reabra a mesma aba. Se ela foi fechada, desconecte no painel e escaneie o novo QR. |
+| O painel não abriu | Abra o endereço exibido na janela do Mimic. A porta inicial é 3789. Se estiver ocupada, o programa testa até 3798. |
+| O QR não funciona | Confira o Wi-Fi, o firewall da rede privada e se há isolamento de dispositivos, rede de convidados ou VPN. Clique no endereço no rodapé para escolher outra placa e gerar um novo QR. |
+| O PC está sem rede privada | Use **Abrir neste PC** ou conecte a rede e clique em **Escolher rede**. |
+| O cliente não foi encontrado | Confira o login no League e a versão do cliente. Para instalações personalizadas, indique o caminho completo do arquivo `lockfile` em `MIMIC_LOCKFILE` antes de abrir o executável. Nunca compartilhe o conteúdo desse arquivo. |
+| A aba do celular ficou em pausa | Reabra a mesma aba. Se ela foi fechada, use **Desconectar** no PC e leia o novo QR. |
 
-Exemplo de inicialização opcional no PowerShell, a partir da pasta do Mimic. Ajuste os dois valores à sua instalação.
+Os testes automatizados usam clientes simulados, inclusive no Windows. A integração com o League instalado e a leitura em um telefone físico ainda precisam de validação. A [API local do League](https://developer.riotgames.com/docs/lol#league-client-api) não tem suporte oficial para terceiros. Consulte os [limites técnicos](docs/analise-local.md) e as [regras de registro e revisão da Riot](https://developer.riotgames.com/policies/general).
 
-```powershell
-$env:MIMIC_HOST = "192.168.1.25"
-$env:MIMIC_LOCKFILE = "D:\Riot Games\League of Legends\lockfile"
-.\Iniciar-Mimic.cmd
-```
+## Desenvolvimento
 
-## Desenvolver
+O modo local está em [local](local). Os projetos anteriores [conduit](conduit), [rift](rift) e [web](web) foram preservados. O executável usa a ponte local e reaproveita ícones de posição e o alerta de fila de `web`.
 
-Use a raiz do repositório. Os projetos originais em [conduit](conduit), [rift](rift) e [web](web) foram preservados. O modo local está em [local](local) e reaproveita ícones de posições e o alerta sonoro da interface anterior.
-
-```sh
-npm ci
-npm start
-```
+Use Node.js 22.14 ou mais recente para desenvolver. Na raiz, execute `npm ci` e `npm start`. A variável opcional `MIMIC_HOST` fixa um IPv4 privado do PC na inicialização. `MIMIC_PORT` define uma porta específica sem tentar outras.
 
 | Comando | Resultado |
 | --- | --- |
-| `npm run demo` | Abre o servidor com dados simulados. |
-| `npm run icons -- 16.24.1` | Regenera catálogo e imagens a partir da Riot. Só é necessário ao atualizar os recursos. Revise os IDs e as contagens nos testes ao trocar de patch. |
-| `node local/icons/collection.mjs` | Regenera os 30 recortes de espólios, moedas e produtos do cliente 16.24 via CommunityDragon. |
-| `npm run build` | Gera a interface em `local/dist`. |
-| `node local/server/main.mjs --no-open` | Inicia o servidor já compilado sem abrir o navegador. Aceita também `--demo`. |
-| `npm test` | Testa pareamento, regras e adaptador do cliente. O teste de TLS requer OpenSSL. |
-| `npx playwright-core install chromium` | Instala Chromium para os testes de navegador. Pode-se indicar um executável existente em `CHROMIUM_PATH`. |
-| `npm run test:e2e` | Compila, decodifica o QR renderizado e testa os fluxos com dois endereços de loopback. |
-| `npm run preview:offline` | Cria `portable/Mimic-previa.html` para explorar a interface sem servidor. Seu QR é ilustrativo. |
-| `npm run pack:win` | Gera `portable/Mimic`. Aponte `MIMIC_NODE_DIR` para uma distribuição oficial Windows x64 do Node extraída, com `node.exe` e `LICENSE`. |
+| `npm run demo` | Inicia com jogadores fictícios. |
+| `npm test` | Exercita o servidor, o pareamento, as regras, a loja e o transporte HTTPS. O teste de TLS requer OpenSSL. |
+| `npm run test:e2e` | Compila e testa as telas em Chromium. Instale o navegador com `npx playwright-core install chromium` ou informe `CHROMIUM_PATH`. |
+| `npm run build` | Compila a interface em `local/dist`. |
+| `npm run pack:win` | Gera `portable/Mimic.exe`. Use Node.js 26.15.1 e indique em `MIMIC_NODE_DIR` a pasta oficial win-x64 da mesma versão com `node.exe` e `LICENSE`. |
+| `bash local/release.sh` | Em Linux com Node.js 26.15.1, verifica o runtime oficial, testa e gera o executável. Aceita o caminho do ZIP oficial em `MIMIC_NODE_ZIP`. |
+| `node local/tests/executable.mjs` | No Windows, testa uma cópia isolada do executável em pasta vazia e percorre a demonstração no navegador. |
+| `npm run preview:offline` | Gera uma prévia HTML apenas para desenvolvimento. |
+| `npm run icons -- 16.24.1` | Atualiza o catálogo de campeões, feitiços e runas com o Data Dragon. |
+| `node local/icons/collection.mjs` | Regenera os ícones de espólios e da loja usando a versão 16.24 do CommunityDragon. |
 
-Para montar a distribuição no Linux, execute `bash local/release.sh` depois de instalar as dependências e o Chromium. O script testa o projeto, valida o SHA-256 do Node para Windows e gera o ZIP, o HTML e as somas de verificação em `portable`. É possível indicar um ZIP oficial já baixado em `MIMIC_NODE_ZIP`.
+O [fluxo de publicação](.github/workflows/release-local.yml) confere o SHA-256 antes e depois dos testes em Windows e inclui somente o executável na release. Os links de código-fonte são gerados automaticamente pelo GitHub.
 
 ## Créditos
 
-Fork de [molenzwiebel/Mimic](https://github.com/molenzwiebel/Mimic), distribuído sob a [licença MIT](LICENSE). A versão original foi marcada como descontinuada pelo autor.
+Fork de [molenzwiebel/Mimic](https://github.com/molenzwiebel/Mimic) sob a [licença MIT](LICENSE). As licenças incluídas no executável estão em **Ajuda → Licenças**. Os recursos gráficos do League pertencem à Riot Games e ficam fora da licença MIT do código.
 
-Os ícones do jogo pertencem à Riot Games e ficam fora da licença MIT do código. Mimic não tem o endosso da Riot Games e não representa a opinião dela nem das pessoas envolvidas na criação ou gestão de seus produtos. Riot Games e suas propriedades são marcas comerciais ou marcas registradas da Riot Games, Inc.
+Mimic não tem o endosso da Riot Games e não representa a opinião dela nem das pessoas envolvidas na criação ou gestão de seus produtos. Riot Games e suas propriedades são marcas comerciais ou marcas registradas da Riot Games, Inc.

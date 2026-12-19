@@ -38,10 +38,10 @@ test('authenticates content, sequence, direction and connection', () => {
   assert.throws(() => parseKey('123'))
 })
 
-async function fixture(t, lan = true) {
+async function fixture(t, lan = true, options = {}) {
   let now = 1234567
   const league = new Demo()
-  const host = await startHost({ league, port:0, address:lan ? '127.0.0.2' : undefined, now:() => now })
+  const host = await startHost({ league, port:0, address:lan ? '127.0.0.2' : undefined, now:() => now, ...options })
   t.after(() => host.close())
   const remote = host.url.replace('127.0.0.1', '127.0.0.2')
   const panel = (action = 'status', origin = host.url, headers = {}) => new Promise((resolve, reject) => {
@@ -59,13 +59,21 @@ async function fixture(t, lan = true) {
     const ws = new WebSocket(remote.replace('http:', 'ws:') + '/socket', {origin:remote})
     const [salt] = await once(ws,'message')
     const protocol = channel(parseKey(key), salt.toString(), 0)
+    const messages = []
+    ws.on('message', data => messages.push(protocol.open(data)))
     ws.send(protocol.seal({type:'hello'}))
     if (rejected) return assert.equal((await once(ws,'close'))[0], 4001)
-    const [frame, binary] = await once(ws,'message')
+    const [, binary] = await once(ws,'message')
     assert(binary)
-    const hello = protocol.open(frame)
+    const hello = messages.shift()
     assert.equal(hello.type,'paired')
-    return { ws, key:hello.key }
+    let id = 0
+    async function call(action, args) {
+      ws.send(protocol.seal({id:++id, action, args}))
+      while (!messages.some(item => item.id === id)) await once(ws,'message')
+      return messages.find(item => item.id === id)
+    }
+    return { ws, key:hello.key, call }
   }
   return { connect, panel, remote, host, league, advance(ms) { now += ms } }
 }
@@ -135,4 +143,63 @@ test('pairing before login can bind to only one account', async t => {
   assert.equal((await closed)[0],4001)
   assert.equal((await panel()).data.paired,false)
   await connect(phone.key,true)
+})
+
+test('desktop grants apply to one live connection and revoked quotes stay invalid', {timeout:8000}, async t => {
+  const {connect, panel, league, remote, host} = await fixture(t)
+  // Keep the demo API and balances, require real-mode authorization.
+  league.demo = false
+  league.identity = 5
+  const phone = await connect((await panel()).data.token)
+  const initial = (await panel()).data
+  const headers = {'x-mimic-connection':initial.connection}
+  assert.equal(initial.spending,false)
+  assert.equal((await panel('allow',remote,headers)).status,404)
+  assert.equal((await panel('allow')).status,409)
+  assert.equal((await phone.call('allow')).error != null,true)
+  await phone.call('loot')
+  const key = 'CHEST_generic'
+  assert.match((await phone.call('inspectLoot',{key})).value.reason,/Libere/)
+  assert.match((await phone.call('openLoot',{count:1})).value.reason,/Libere/)
+  assert.match((await phone.call('buyItem',{})).value.reason,/Libere/)
+  assert.equal((await panel('allow',host.url,headers)).data.spending,true)
+  const {token} = (await phone.call('inspectLoot',{key})).value
+  assert(token)
+  assert.equal((await panel('block',host.url,headers)).data.spending,false)
+  await panel('allow',host.url,headers)
+  assert.match((await phone.call('openLoot',{token,count:1})).value.reason,/expirada/)
+  const fresh = (await phone.call('inspectLoot',{key})).value
+  assert.equal((await phone.call('openLoot',{token:fresh.token,count:1})).value.confirmed,true)
+  phone.ws.close()
+  await once(phone.ws,'close')
+  await connect(phone.key)
+  assert.equal((await panel()).data.spending,false)
+  assert.equal((await panel('allow',host.url,headers)).status,409)
+})
+
+test('mode and network switches rotate invitations and cannot disrupt a paired phone', async t => {
+  const {connect,panel,remote,host} = await fixture(t,true,{
+    networks:() => [{name:'Test',address:'127.0.0.2'}], makeLeague:() => new Demo()
+  })
+  const first = (await panel()).data
+  const change = address => panel('network',host.url,{'x-mimic-address':address})
+  for (const action of ['network','revoke','exit','demo','live','allow','block']) {
+    assert.equal((await panel(action,remote)).status,404)
+  }
+  assert.equal((await change('8.8.8.8')).status,400)
+  assert.equal((await change('192.168.1.2')).status,400)
+  const local = (await change('pc')).data
+  assert.equal(local.lan,false)
+  assert.notEqual(first.token,local.token)
+  await assert.rejects(panel('status',remote),{code:'ECONNREFUSED'})
+  const next = (await change('127.0.0.2')).data
+  assert.equal(next.lan,true)
+  const demo = (await panel('demo')).data
+  assert.notEqual(next.token,demo.token)
+  await connect(first.token,true)
+  await connect(next.token,true)
+  await connect(demo.token)
+  assert.equal((await change('pc')).status,409)
+  assert.equal((await panel('live')).status,409)
+  assert.equal((await panel()).data.paired,true)
 })

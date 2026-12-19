@@ -1,6 +1,6 @@
 <script setup>
 import { computed, inject, ref, watch, onUnmounted } from 'vue'
-import { Check, Search, Dices, Gem, Shirt, Layers, RefreshCw, Zap, ChevronRight } from '@lucide/vue'
+import { Check, Search, Dices, Gem, Shirt, Layers, RefreshCw, Zap, ChevronRight, Star } from '@lucide/vue'
 import { roles, roleImage } from './format'
 import Sheet from './Sheet.vue'
 import Runes from './Runes.vue'
@@ -21,8 +21,24 @@ const keystone = computed(() => {
   const page = loadout.value.pages?.find(p => p.active)
   return page?.selectedPerkIds?.[0] || page?.primaryStyleId
 })
+const searchKey = text => text.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '')
+const filter = computed(() => searchKey(query.value))
+const favorites = ref(new Set())
+const onlyFavorites = ref(false)
+const preference = 'mimic-favorite-champions'
+try {
+  const saved = JSON.parse(localStorage.getItem(preference))
+  if (Array.isArray(saved)) favorites.value = new Set(saved.filter(Number.isSafeInteger))
+} catch { /* Storage is optional. */ }
+function favorite(id) {
+  if (favorites.value.has(id)) favorites.value.delete(id)
+  else favorites.value.add(id)
+  if (!favorites.value.size) onlyFavorites.value = false
+  try { localStorage.setItem(preference, JSON.stringify([...favorites.value])) } catch { /* Keep in memory. */ }
+}
 const available = computed(() => champions.value.filter(c => c.available && !draft.value?.bans.includes(c.id)
-  && c.name.toLowerCase().includes(query.value.toLowerCase().trim())).sort((a,b) => a.name.localeCompare(b.name)))
+  && (!onlyFavorites.value || favorites.value.has(c.id)) && searchKey(c.name).includes(filter.value))
+  .sort((a,b) => Number(favorites.value.has(b.id)) - Number(favorites.value.has(a.id)) || a.name.localeCompare(b.name)))
 const heading = computed(() => {
   if (draft.value?.phase === 'GAME_STARTING') return 'Partida começando'
   if (!turn.value) return 'Prepare-se'
@@ -67,6 +83,7 @@ function selectSpell(id) {
 }
 watch(() => turn.value?.id, () => {
   query.value = ''
+  onlyFavorites.value = false
   close()
   if (draft.value) { loadChampions(); equipment() }
 }, { immediate:true })
@@ -97,7 +114,13 @@ watch(() => turn.value?.id, () => {
         </span>
       </div>
       <template v-if="turn">
-        <label class="search"><Search/><input v-model="query" aria-label="Buscar campeão" placeholder="Buscar campeão"></label>
+        <div class="find-champ">
+          <label class="search"><Search/><input type="search" v-model="query" aria-label="Buscar campeão" placeholder="Buscar campeão"></label>
+          <button class="icon" aria-label="Só favoritos" :aria-pressed="onlyFavorites" :disabled="!favorites.size"
+            @click="onlyFavorites=!onlyFavorites"><Star/></button>
+          <button v-if="turn.selected" class="icon" :aria-label="(favorites.has(turn.selected) ? 'Remover dos favoritos ' : 'Favoritar ') + champName(turn.selected)"
+            :aria-pressed="favorites.has(turn.selected)" @click="favorite(turn.selected)"><Star/><small>{{ favorites.has(turn.selected) ? '−' : '+' }}</small></button>
+        </div>
         <div class="champions">
           <button v-for="c in available" :key="c.id" class="secondary" :class="{selected:c.id===turn.selected}" :disabled="busy"
             @click="run('hover', { turn:turn.id, id:c.id })">
@@ -109,7 +132,8 @@ watch(() => turn.value?.id, () => {
             {{ c.name }}
           </button>
         </div>
-        <button v-if="failed || !available.length" class="plain" @click="loadChampions"><RefreshCw/>{{ query ? 'Nenhum resultado' : 'Atualizar campeões' }}</button>
+        <button v-if="!failed && !available.length && (query || onlyFavorites)" class="plain" @click="query=''; onlyFavorites=false">Nenhum resultado · Limpar filtros</button>
+        <button v-else-if="failed || !available.length" class="plain" @click="loadChampions"><RefreshCw/>Atualizar campeões</button>
       </template>
       <div class="loadout">
         <button v-for="(spell, i) in player.spells" :key="i" class="secondary" @click="spellIndex=i; show('Feitiços')"><GameIcon kind="spell" :id="spell"><Zap/></GameIcon>{{ spellName(spell) }}</button>
@@ -147,3 +171,11 @@ watch(() => turn.value?.id, () => {
     </template>
   </section>
 </template>
+
+<style scoped>
+.find-champ { display:flex; gap:7px; align-items:center; margin:14px 0 11px }
+.find-champ .search { margin:0; flex:1; min-width:0 }
+.find-champ button { position:relative; color:var(--violet) }
+.find-champ button[aria-pressed=true] svg { fill:currentColor; color:#ffcf77 }
+.find-champ small { position:absolute; bottom:2px; right:4px; line-height:1; font-size:1rem }
+</style>
