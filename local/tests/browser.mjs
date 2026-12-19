@@ -63,8 +63,12 @@ try {
   const desktop = await device(1440,900)
   await desktop.goto(await start(demo))
   const old = await readQR(desktop)
+  const previousImage = await desktop.locator('.paper img').getAttribute('src')
   await button(desktop,'Novo QR').click()
-  await desktop.waitForTimeout(450)
+  await desktop.waitForFunction(src => {
+    const image = document.querySelector('.paper img')
+    return image?.complete && image.src !== src
+  }, previousImage)
   const url = await readQR(desktop)
   assert.notEqual(old,url)
   for (const [width,height] of [[1280,720],[1024,768],[820,1100],[360,740]]) {
@@ -176,12 +180,16 @@ try {
   console.log('Manual confirmation, champion select, spells, skin, rune edit and revocation passed.')
 
   await desktop.goto(await start(new League(async () => null)))
-  await mobile.goto(await readQR(desktop))
+  const loginLink = await readQR(desktop)
+  await mobile.goto(loginLink)
   await visible(mobile,'Abra o League no PC')
+  // The panel polls independently. Observe the paired state before the
+  // phone unlinks so the next screenshot cannot capture the retiring QR.
+  await visible(desktop,'Desconectar')
   await button(mobile,'Conexão e som').click()
   await button(mobile,'Desconectar celular').click()
   await visible(mobile,'Escaneie um novo QR')
-  await readQR(desktop)
+  assert.notEqual(await readQR(desktop),loginLink)
   // Exercise live permissions with a simulated account and wallet only.
   const guarded = new Demo()
   guarded.demo = false
